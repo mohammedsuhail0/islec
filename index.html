@@ -101,35 +101,12 @@
     </form>
   </main>
 
+  <script src="./erp-store.js"></script>
   <script>
     (function () {
-      const SESSION_KEY = "islec_portal_session";
-
-      const USERS = {
-        "chairman":                 { pw: "ISLEC@2026", role: "chairman", page: "chairman.html", name: "Chairman" },
-        "chairman@islec.edu.in":    { pw: "ISLEC@2026", role: "chairman", page: "chairman.html", name: "Chairman" },
-
-        "dean":                     { pw: "ISLEC@2026", role: "dean",     page: "dean.html",     name: "Dr. Mohammed Abdul Bari" },
-        "dean.academics@islec.edu.in": { pw: "ISLEC@2026", role: "dean",  page: "dean.html",     name: "Dr. Mohammed Abdul Bari" },
-
-        "hod.it":                   { pw: "ISLEC@2026", role: "hod",      page: "hod.html",      dept: "IT",  name: "Dr. S. Prakash Rao" },
-        "hod.it@islec.edu.in":      { pw: "ISLEC@2026", role: "hod",      page: "hod.html",      dept: "IT",  name: "Dr. S. Prakash Rao" },
-        "hod.cse":                  { pw: "ISLEC@2026", role: "hod",      page: "hod.html",      dept: "CSE", name: "Dr. K. Anitha Reddy" },
-        "hod.cse@islec.edu.in":     { pw: "ISLEC@2026", role: "hod",      page: "hod.html",      dept: "CSE", name: "Dr. K. Anitha Reddy" },
-
-        "ahad.it":                  { pw: "ISLEC@2026", role: "faculty",  page: "faculty.html",  facultyKey: "ahad",   name: "Dr. Abdul Ahad Afroz" },
-        "ahad@islec.edu.in":        { pw: "ISLEC@2026", role: "faculty",  page: "faculty.html",  facultyKey: "ahad",   name: "Dr. Abdul Ahad Afroz" },
-        "javeed.it":                { pw: "ISLEC@2026", role: "faculty",  page: "faculty.html",  facultyKey: "javeed", name: "Mr. Mohammed Javeed" },
-        "javeed@islec.edu.in":      { pw: "ISLEC@2026", role: "faculty",  page: "faculty.html",  facultyKey: "javeed", name: "Mr. Mohammed Javeed" },
-        "imran.cse":                { pw: "ISLEC@2026", role: "faculty",  page: "faculty.html",  facultyKey: "imran",  name: "Dr. Syed Imran" },
-        "syed.imran@islec.edu.in":  { pw: "ISLEC@2026", role: "faculty",  page: "faculty.html",  facultyKey: "imran",  name: "Dr. Syed Imran" }
-      };
-
       // If already signed in, jump directly to that role's HTML page
-      try {
-        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-        if (s && s.page) { window.location.replace(s.page); return; }
-      } catch {}
+      const existing = ERP.getSession();
+      if (existing && existing.page) { window.location.replace(existing.page); return; }
 
       document.getElementById("pwToggle").addEventListener("click", () => {
         const i = document.getElementById("loginPw");
@@ -141,23 +118,17 @@
 
       document.getElementById("loginForm").addEventListener("submit", (e) => {
         e.preventDefault();
-        const id = document.getElementById("loginId").value.trim().toLowerCase();
+        const id = document.getElementById("loginId").value;
         const pw = document.getElementById("loginPw").value;
-        const u = USERS[id];
-        if (!u || u.pw !== pw) {
-          document.getElementById("loginErr").classList.add("show");
+        const err = document.getElementById("loginErr");
+        const res = ERP.authenticate(id, pw);
+        if (!res.ok) {
+          err.textContent = res.error;
+          err.classList.add("show");
           return;
         }
-        document.getElementById("loginErr").classList.remove("show");
-        localStorage.setItem(SESSION_KEY, JSON.stringify({
-          id,
-          role: u.role,
-          page: u.page,
-          name: u.name,
-          dept: u.dept || "",
-          facultyKey: u.facultyKey || ""
-        }));
-        window.location.href = u.page;
+        err.classList.remove("show");
+        window.location.href = res.session.page;
       });
     })();
   </script>

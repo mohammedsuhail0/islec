@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>IQAC / NBA Coordinator Portal — ISLEC Course File ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./erp.css" />
+</head>
+<body>
+  <div class="brand-stripe"></div>
+  <div class="side-backdrop" id="bd"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sb">
+      <div class="side-head">
+        <div class="side-brand"><div class="side-mark" id="mark"></div><div><strong>ISLEC Course File ERP</strong><span>IQAC / NBA Cell</span></div></div>
+        <button class="side-close" type="button" id="sc">✕</button>
+      </div>
+      <div class="role-chip"><strong id="sideName">IQAC</strong><span><span class="dot" style="background:#34d399"></span>IQAC / NBA Coordinator</span></div>
+      <nav id="nav"></nav>
+      <div class="side-foot"><div>Quality Assurance &amp; OBE<br>NAAC / NBA Readiness</div><button class="side-ghost" type="button" id="logoutBtn">Sign out</button></div>
+    </aside>
+    <div>
+      <header class="topbar">
+        <div class="top-left">
+          <button class="menu-btn" type="button" id="mb">☰</button>
+          <img src="./islec-logo.png" alt="ISL Engineering College" class="top-logo" />
+          <div class="top-div"></div>
+          <div class="top-title"><strong>IQAC / NBA Accreditation Portal</strong><span>Approved by AICTE · Affiliated to Osmania University</span></div>
+        </div>
+        <div class="user-chip"><div class="avatar" style="background:var(--green)" id="topAv">IQ</div><div class="user-meta"><strong id="topName">IQAC</strong><span>Coordinator</span></div></div>
+      </header>
+      <main class="content" id="main"></main>
+    </div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-bn="readiness">Readiness</button>
+    <button class="bnav-btn" data-bn="gaps">Missing Items</button>
+    <button class="bnav-btn" data-bn="files">Files</button>
+    <button class="bnav-btn" data-bn="copo">CO-PO</button>
+  </nav>
+  <div class="overlay" id="drawer">
+    <div class="drawer">
+      <div class="dw-head"><div><h2 id="dwT"></h2><p id="dwS"></p></div><button class="btn btn-sm" type="button" id="dwC">Close</button></div>
+      <div class="dw-body" id="dwB"></div>
+      <div class="dw-foot" id="dwF"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="./erp-store.js"></script>
+  <script src="./erp-ui.js"></script>
+  <script>
+    (function () {
+      const s = ERP.requireRole(["iqac"]);
+      if (!s) return;
+      let db = ERP.loadDb();
+      let view = "readiness";
+      let dwTab = "items";
+
+      document.getElementById("mark").innerHTML = ERPUI.buildLogoMark();
+      document.getElementById("sideName").textContent = s.name;
+      document.getElementById("topName").textContent = s.name;
+      document.getElementById("topAv").textContent = s.init || "IQ";
+
+      const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 2300); };
+      const closeM = () => { document.getElementById("sb").classList.remove("open"); document.getElementById("bd").classList.remove("open"); };
+
+      function renderNav() {
+        const nav = [["readiness", "NAAC/NBA Readiness"], ["gaps", "Missing-Item Heatmap"], ["files", "Inspect & Flag Files", db.courses.length], ["copo", "CO–PO Coverage"]];
+        document.getElementById("nav").innerHTML = nav.map(([id, l, c]) => `<button type="button" class="nav-btn ${view === id ? "active" : ""}" data-n="${id}"><span>${l}</span>${c !== undefined ? `<span class="nav-cnt tabular">${c}</span>` : ""}</button>`).join("");
+        document.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => { view = b.dataset.n; closeM(); render(); });
+        document.querySelectorAll("[data-bn]").forEach((b) => b.classList.toggle("active", b.dataset.bn === view));
+      }
+
+      function render() {
+        db = ERP.loadDb();
+        renderNav();
+        const el = document.getElementById("main");
+        const n = Math.max(1, db.courses.length);
+        const avg = Math.round(db.courses.reduce((a, c) => a + ERP.courseStats(c).pct, 0) / n);
+        const ready = db.courses.filter((c) => ERP.courseStats(c).pct >= 90).length;
+        const flaggedItems = db.courses.reduce((a, c) => a + ERP.courseStats(c).flagged, 0);
+
+        if (view === "readiness") {
+          el.innerHTML = `<div class="page-head"><div><h1>NAAC / NBA Readiness Dashboard</h1><p>Module-wise and branch-wise quality tracking across all ${db.courses.length} course files.</p></div><button class="btn btn-primary btn-sm" id="csvBtn">Export IQAC Report CSV</button></div>
+            <div class="kpi-grid"><div class="kpi-card"><span>College Readiness</span><strong class="copper">${avg}%</strong></div><div class="kpi-card"><span>Files ≥ 90% Complete</span><strong class="green">${ready}/${db.courses.length}</strong></div><div class="kpi-card"><span>Open Quality Flags</span><strong class="red">${flaggedItems}</strong></div><div class="kpi-card"><span>Departments</span><strong>7</strong></div></div>
+            <div class="grid-2"><div class="panel"><div class="panel-head"><h2>Readiness by Department</h2></div><div class="panel-body">${ERP.DEPTS.map((d) => { const st = ERP.deptStats(db, d.code); return `<div class="dept-row"><strong>${ERP.esc(d.code)}</strong><div class="prog-track"><div class="prog-fill ${st.pct >= 90 ? "green" : st.pct < 70 ? "copper" : ""}" style="width:${st.pct}%"></div></div><strong class="tabular">${st.pct}%</strong><span style="font-size:11.5px;color:var(--muted);text-align:right">${st.total} files</span></div>`; }).join("")}</div></div>
+            <div class="panel"><div class="panel-head"><h2>Readiness by Module (1–6)</h2></div><div class="panel-body">${ERP.GROUPS.map(([gno, glbl]) => {
+              const gItems = ERP.ITEMS.filter((x) => x[1] === gno);
+              const done = db.courses.reduce((sum, c) => sum + gItems.filter(([s]) => c.items[s]?.status === "done").length, 0);
+              const pct = Math.round(done / (gItems.length * n) * 100);
+              return `<div class="heat-bar"><span style="flex:1">${ERP.esc(glbl)}</span><div class="prog-track" style="width:120px"><div class="prog-fill ${pct >= 90 ? "green" : pct < 60 ? "copper" : ""}" style="width:${pct}%"></div></div><strong class="tabular" style="width:38px;text-align:right">${pct}%</strong></div>`;
+            }).join("")}</div></div></div>`;
+          document.getElementById("csvBtn").onclick = () => ERP.exportCsv("ISLEC_IQAC_NBA_Readiness.csv", ["Code","Subject","Dept","Faculty","Pct","Done","Flagged","Status","DQAC"], db.courses.map((c) => { const cs = ERP.courseStats(c); return [c.code,c.name,c.dept,ERP.getUser(db,c.ownerId).name,cs.pct+"%",cs.done,cs.flagged,c.status,c.dqac]; }));
+        } else if (view === "gaps") {
+          const itemGaps = ERP.ITEMS.filter((x) => x[3] !== "auto" && x[3] !== "master").map(([sno, , title, type]) => {
+            const missing = db.courses.filter((c) => c.items[sno]?.status !== "done").length;
+            return { sno, title, type, missing, pct: Math.round(((n - missing) / n) * 100) };
+          }).sort((a, b) => b.missing - a.missing);
+          el.innerHTML = `<div class="page-head"><div><h1>Missing-Item Heatmap</h1><p>Most commonly incomplete items across all ${db.courses.length} course files.</p></div></div>
+            <div class="panel"><div class="panel-body">${itemGaps.map((g) => `<div class="heat-bar"><strong style="width:36px;color:var(--navy)">#${g.sno}</strong><span style="flex:1">${ERP.esc(g.title)}</span><div class="prog-track" style="width:110px"><div class="prog-fill ${g.pct >= 80 ? "green" : "copper"}" style="width:${g.pct}%"></div></div><span class="tabular" style="width:88px;text-align:right;font-size:12px;color:var(--muted)">${g.missing} missing</span></div>`).join("")}</div></div>`;
+        } else if (view === "files") {
+          el.innerHTML = `<div class="page-head"><div><h1>Inspect &amp; Flag Quality Issues</h1><p>Flag specific items on any file for faculty to fix.</p></div></div>
+            <div class="panel"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Course</th><th>Dept</th><th>Faculty</th><th>Completion</th><th>Status</th><th>Action</th></tr></thead><tbody>
+              ${db.courses.map((c) => { const cs = ERP.courseStats(c); return `<tr><td><strong style="color:var(--navy)">${ERP.esc(c.code)} — ${ERP.esc(c.name)}</strong></td><td>${ERP.esc(c.dept)}</td><td>${ERP.esc(ERP.getUser(db, c.ownerId).name)}</td><td class="tabular"><strong>${cs.pct}%</strong></td><td>${ERP.badge(c.status)}</td><td><button class="btn btn-sm btn-primary" data-open="${c.id}">Inspect</button></td></tr>`; }).join("")}
+            </tbody></table></div><div class="mobile-cards">${db.courses.map((c) => `<div class="m-card"><strong style="color:var(--navy)">${ERP.esc(c.code)} — ${ERP.esc(c.name)}</strong><div style="font-size:12px;color:var(--muted)">${ERP.esc(c.dept)} · ${ERP.courseStats(c).pct}%</div><button class="btn btn-sm btn-primary" data-open="${c.id}">Inspect</button></div>`).join("")}</div></div>`;
+          el.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => openDrawer(b.dataset.open));
+        } else {
+          el.innerHTML = `<div class="page-head"><div><h1>CO–PO Mapping Coverage</h1><p>Structured CO outcomes and PO/PSO matrices recorded per course.</p></div></div>
+            <div class="panel"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Course</th><th>Dept</th><th>COs Defined</th><th>Mapped PO Cells</th><th>Learners Logged</th><th>Remedial Sessions</th></tr></thead><tbody>
+              ${db.courses.map((c) => {
+                const st = c.structured || { cos: [], copo: {}, learners: [], remedial: [] };
+                const mapped = Object.values(st.copo || {}).reduce((acc, row) => acc + Object.values(row || {}).filter((v) => v > 0).length, 0);
+                return `<tr><td><strong style="color:var(--navy)">${ERP.esc(c.code)}</strong> — ${ERP.esc(c.name)}</td><td>${ERP.esc(c.dept)}</td><td class="tabular">${st.cos.length}</td><td class="tabular">${mapped}</td><td class="tabular">${st.learners.length}</td><td class="tabular">${st.remedial.length}</td></tr>`;
+              }).join("")}
+            </tbody></table></div></div>`;
+        }
+      }
+
+      function openDrawer(id) {
+        const c = db.courses.find((x) => x.id === id); if (!c) return;
+        document.getElementById("dwT").textContent = `${c.code} — ${c.name}`;
+        document.getElementById("dwS").textContent = `${c.dept} · ${ERP.getUser(db, c.ownerId).name} · IQAC Quality Check`;
+        document.getElementById("dwB").innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <div style="display:flex;gap:6px;"><button class="btn btn-sm ${dwTab === "items" ? "btn-primary" : ""}" id="tItems">46 Items &amp; Files</button><button class="btn btn-sm ${dwTab === "format" ? "btn-primary" : ""}" id="tFmt">Exact Format / PDF</button></div>
+          <button class="btn btn-sm" id="prBtn">Print / PDF</button></div>` +
+          (dwTab === "format" ? ERP.buildFormatHtml(db, c) : ERPUI.renderItemsInspector(c, { canFlag: !db.semesterLocked, canApproveNa: false, notify: toast }));
+        document.getElementById("dwF").innerHTML = `${ERP.badge(c.status)}<span style="font-size:12px;color:var(--muted)">IQAC flags notify faculty &amp; HoD</span>`;
+        document.getElementById("tItems").onclick = () => { dwTab = "items"; openDrawer(id); };
+        document.getElementById("tFmt").onclick = () => { dwTab = "format"; openDrawer(id); };
+        document.getElementById("prBtn").onclick = () => { dwTab = "format"; openDrawer(id); setTimeout(() => window.print(), 80); };
+        if (dwTab === "items") ERPUI.bindItemsInspector(document.getElementById("dwB"), c, {
+          notify: toast,
+          onFlag: (sno, note) => {
+            c.items[sno].status = "flagged"; c.items[sno].note = `[IQAC] ${note}`; c.status = "Correction Required";
+            ERP.logEvent(db, s.name, "IQAC", `Flagged ${c.code} #${sno}: ${note}`, c);
+            ERP.saveDb(db); toast(`Flagged #${sno}`); openDrawer(id); render();
+          }
+        });
+        document.getElementById("drawer").classList.add("open");
+      }
+
+      document.getElementById("dwC").onclick = () => document.getElementById("drawer").classList.remove("open");
+      document.getElementById("drawer").onclick = (e) => { if (e.target.id === "drawer") e.target.classList.remove("open"); };
+      document.getElementById("mb").onclick = () => { document.getElementById("sb").classList.add("open"); document.getElementById("bd").classList.add("open"); };
+      document.getElementById("sc").onclick = closeM;
+      document.getElementById("bd").onclick = closeM;
+      document.querySelectorAll("[data-bn]").forEach((b) => b.onclick = () => { view = b.dataset.bn; render(); });
+      document.getElementById("logoutBtn").onclick = () => ERP.logout();
+      render();
+    })();
+  </script>
+</body>
+</html>

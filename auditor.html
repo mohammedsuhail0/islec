@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Auditor Portal (Read-Only) — ISLEC Course File ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./erp.css" />
+</head>
+<body>
+  <div class="brand-stripe"></div>
+  <div class="side-backdrop" id="bd"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sb">
+      <div class="side-head">
+        <div class="side-brand"><div class="side-mark" id="mark"></div><div><strong>ISLEC Course File ERP</strong><span>Read-Only Audit View</span></div></div>
+        <button class="side-close" type="button" id="sc">✕</button>
+      </div>
+      <div class="role-chip"><strong id="sideName">Auditor</strong><span><span class="dot" style="background:#cbd5e1"></span>External Auditor · Read-Only</span></div>
+      <nav id="nav"></nav>
+      <div class="side-foot"><div>NBA / NAAC Inspection<br>Zero edit permissions</div><button class="side-ghost" type="button" id="logoutBtn">Sign out</button></div>
+    </aside>
+    <div>
+      <header class="topbar">
+        <div class="top-left">
+          <button class="menu-btn" type="button" id="mb">☰</button>
+          <img src="./islec-logo.png" alt="ISL Engineering College" class="top-logo" />
+          <div class="top-div"></div>
+          <div class="top-title"><strong>External / Internal Audit Portal</strong><span>Read-Only Inspection · Zero Modify Access</span></div>
+        </div>
+        <span class="badge b-navy">Read-Only</span>
+      </header>
+      <main class="content" id="main"></main>
+    </div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-bn="files">Course Files</button>
+    <button class="bnav-btn" data-bn="audit">Audit Trail</button>
+    <button class="bnav-btn" data-bn="vision">Vision/Mission</button>
+  </nav>
+  <div class="overlay" id="drawer">
+    <div class="drawer">
+      <div class="dw-head"><div><h2 id="dwT"></h2><p id="dwS"></p></div><button class="btn btn-sm" type="button" id="dwC">Close</button></div>
+      <div class="dw-body" id="dwB"></div>
+      <div class="dw-foot" id="dwF"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="./erp-store.js"></script>
+  <script src="./erp-ui.js"></script>
+  <script>
+    (function () {
+      const s = ERP.requireRole(["auditor"]);
+      if (!s) return;
+      let db = ERP.loadDb();
+      let view = "files";
+      let deptFilter = "ALL";
+      let dwTab = "format";
+
+      document.getElementById("mark").innerHTML = ERPUI.buildLogoMark();
+      document.getElementById("sideName").textContent = s.name;
+
+      const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 2300); };
+      const closeM = () => { document.getElementById("sb").classList.remove("open"); document.getElementById("bd").classList.remove("open"); };
+
+      function renderNav() {
+        const nav = [["files", "All Course Files", db.courses.length], ["audit", "Audit Log", db.audit.length], ["vision", "Vision & Master"]];
+        document.getElementById("nav").innerHTML = nav.map(([id, l, c]) => `<button type="button" class="nav-btn ${view === id ? "active" : ""}" data-n="${id}"><span>${l}</span>${c !== undefined ? `<span class="nav-cnt tabular">${c}</span>` : ""}</button>`).join("");
+        document.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => { view = b.dataset.n; closeM(); render(); });
+        document.querySelectorAll("[data-bn]").forEach((b) => b.classList.toggle("active", b.dataset.bn === view));
+      }
+
+      function render() {
+        db = ERP.loadDb();
+        renderNav();
+        const el = document.getElementById("main");
+        if (view === "files") {
+          const list = deptFilter === "ALL" ? db.courses : db.courses.filter((c) => c.dept === deptFilter);
+          el.innerHTML = `<div class="page-head"><div><h1>Course Files Inspection (Read-Only)</h1><p>Inspect approved files, view exact March 2026 PDF format, and download uploaded evidence. No edits allowed.</p></div>
+            <div class="head-actions"><select class="select" id="dSel"><option value="ALL">All 7 Departments</option>${ERP.DEPT_CODES.map((d) => `<option ${deptFilter === d ? "selected" : ""}>${d}</option>`).join("")}</select><button class="btn btn-sm" id="csvBtn">Export CSV</button></div></div>
+            <div class="panel"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Course</th><th>Dept</th><th>Faculty</th><th>Completion</th><th>Status</th><th>Inspect</th></tr></thead><tbody>
+              ${list.map((c) => { const cs = ERP.courseStats(c); return `<tr><td><strong style="color:var(--navy)">${ERP.esc(c.code)} — ${ERP.esc(c.name)}</strong><div style="font-size:11.5px;color:var(--muted)">${ERP.esc(c.yearSem)} · ${ERP.esc(c.ay)}</div></td><td>${ERP.esc(c.dept)}</td><td>${ERP.esc(ERP.getUser(db, c.ownerId).name)}</td><td class="tabular"><strong>${cs.pct}%</strong> (${cs.done}/46)</td><td>${ERP.badge(c.status)}</td><td><button class="btn btn-sm btn-primary" data-open="${c.id}">View</button></td></tr>`; }).join("")}
+            </tbody></table></div><div class="mobile-cards">${list.map((c) => `<div class="m-card"><strong style="color:var(--navy)">${ERP.esc(c.code)} — ${ERP.esc(c.name)}</strong><div style="font-size:12px;color:var(--muted)">${ERP.esc(c.dept)} · ${ERP.courseStats(c).pct}%</div><button class="btn btn-sm btn-primary" data-open="${c.id}">View (Read-Only)</button></div>`).join("")}</div></div>`;
+          document.getElementById("dSel").onchange = (e) => { deptFilter = e.target.value; render(); };
+          document.getElementById("csvBtn").onclick = () => ERP.exportCsv("ISLEC_Audit_Export.csv", ["Code","Subject","Dept","Faculty","Pct","Done","Status"], list.map((c) => { const cs = ERP.courseStats(c); return [c.code,c.name,c.dept,ERP.getUser(db,c.ownerId).name,cs.pct+"%",cs.done,c.status]; }));
+          el.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => openDrawer(b.dataset.open));
+        } else if (view === "audit") {
+          el.innerHTML = `<div class="page-head"><div><h1>Immutable Audit Trail</h1><p>Chronological record of uploads, flags, verifications, approvals, locks, and role changes.</p></div></div>
+            <div class="panel"><div class="panel-body">${db.audit.map((a) => `<div class="audit-row"><div><strong>${ERP.esc(a.actor)}</strong> <span class="badge b-navy">${ERP.esc(a.role)}</span> — ${ERP.esc(a.text)}</div><span style="font-size:11px;color:var(--muted);white-space:nowrap">${ERP.esc(a.time)}</span></div>`).join("")}</div></div>`;
+        } else {
+          el.innerHTML = `<div class="page-head"><div><h1>Institute Vision, Mission &amp; Master Docs</h1></div></div>
+            <div class="panel"><div class="panel-head"><h2>#4 · Official Institute Vision &amp; Mission</h2></div><div class="panel-body" style="font-size:13px"><strong>Vision:</strong> ${ERP.esc(ERP.INSTITUTE_VISION)}<ul style="margin:8px 0 0;padding-left:18px">${ERP.INSTITUTE_MISSION.map((m) => `<li>${ERP.esc(m)}</li>`).join("")}</ul></div></div>
+            <div class="panel"><div class="panel-head"><h2>Institute Master Documents</h2></div><div class="panel-body">${db.masterDocs.institute.map((m) => `<div class="audit-row"><span><strong>#${m.sno}</strong> ${ERP.esc(m.title)}</span><span>${ERP.esc(m.file)} (${ERP.esc(m.updated)})</span></div>`).join("")}</div></div>`;
+        }
+      }
+
+      function openDrawer(id) {
+        const c = db.courses.find((x) => x.id === id); if (!c) return;
+        document.getElementById("dwT").textContent = `${c.code} — ${c.name} (Read-Only)`;
+        document.getElementById("dwS").textContent = `${c.dept} · ${ERP.getUser(db, c.ownerId).name} · ${ERP.courseStats(c).done}/46`;
+        document.getElementById("dwB").innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <div style="display:flex;gap:6px;"><button class="btn btn-sm ${dwTab === "format" ? "btn-primary" : ""}" id="tFmt">Exact Format / PDF</button><button class="btn btn-sm ${dwTab === "items" ? "btn-primary" : ""}" id="tItems">46 Items &amp; Evidence</button></div>
+          <div style="display:flex;gap:6px;"><button class="btn btn-sm" id="prBtn">Print / PDF</button><button class="btn btn-sm" id="dlBtn">Download HTML</button></div>
+        </div>` + (dwTab === "format" ? ERP.buildFormatHtml(db, c) : ERPUI.renderItemsInspector(c, { canFlag: false, canApproveNa: false, notify: toast }));
+        document.getElementById("dwF").innerHTML = `${ERP.badge(c.status)}<span style="font-size:12px;color:var(--muted)">Auditor Mode — Read-Only</span>`;
+        document.getElementById("tFmt").onclick = () => { dwTab = "format"; openDrawer(id); };
+        document.getElementById("tItems").onclick = () => { dwTab = "items"; openDrawer(id); };
+        document.getElementById("prBtn").onclick = () => { dwTab = "format"; openDrawer(id); setTimeout(() => window.print(), 80); };
+        document.getElementById("dlBtn").onclick = () => { ERP.downloadCourseHtml(db, c); toast(`Downloaded ${c.code}`); };
+        if (dwTab === "items") ERPUI.bindItemsInspector(document.getElementById("dwB"), c, { notify: toast });
+        document.getElementById("drawer").classList.add("open");
+      }
+
+      document.getElementById("dwC").onclick = () => document.getElementById("drawer").classList.remove("open");
+      document.getElementById("drawer").onclick = (e) => { if (e.target.id === "drawer") e.target.classList.remove("open"); };
+      document.getElementById("mb").onclick = () => { document.getElementById("sb").classList.add("open"); document.getElementById("bd").classList.add("open"); };
+      document.getElementById("sc").onclick = closeM;
+      document.getElementById("bd").onclick = closeM;
+      document.querySelectorAll("[data-bn]").forEach((b) => b.onclick = () => { view = b.dataset.bn; render(); });
+      document.getElementById("logoutBtn").onclick = () => ERP.logout();
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Principal Portal — ISLEC Course File ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./erp.css" />
+</head>
+<body>
+  <div class="brand-stripe"></div>
+  <div class="side-backdrop" id="bd"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sb">
+      <div class="side-head">
+        <div class="side-brand"><div class="side-mark" id="mark"></div><div><strong>ISLEC Course File ERP</strong><span>Office of Principal</span></div></div>
+        <button class="side-close" type="button" id="sc">✕</button>
+      </div>
+      <div class="role-chip"><strong id="sideName">Principal</strong><span><span class="dot"></span>Principal · Executive Review</span></div>
+      <nav id="nav"></nav>
+      <div class="side-foot"><div>7 Departments · Oversight</div><button class="side-ghost" type="button" id="logoutBtn">Sign out</button></div>
+    </aside>
+    <div>
+      <header class="topbar">
+        <div class="top-left">
+          <button class="menu-btn" type="button" id="mb">☰</button>
+          <img src="./islec-logo.png" alt="ISL Engineering College" class="top-logo" />
+          <div class="top-div"></div>
+          <div class="top-title"><strong>Principal Academic Oversight Portal</strong><span>Approved by AICTE · Affiliated to Osmania University</span></div>
+        </div>
+        <div class="user-chip"><div class="avatar" id="topAv">PR</div><div class="user-meta"><strong id="topName">Principal</strong><span>Principal</span></div></div>
+      </header>
+      <main class="content" id="main"></main>
+    </div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-bn="overview">Overview</button>
+    <button class="bnav-btn" data-bn="delayed">Escalations</button>
+    <button class="bnav-btn" data-bn="files">All Files</button>
+    <button class="bnav-btn" data-bn="hods">HoDs</button>
+  </nav>
+  <div class="overlay" id="drawer">
+    <div class="drawer">
+      <div class="dw-head"><div><h2 id="dwT"></h2><p id="dwS"></p></div><button class="btn btn-sm" type="button" id="dwC">Close</button></div>
+      <div class="dw-body" id="dwB"></div>
+      <div class="dw-foot" id="dwF"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="./erp-store.js"></script>
+  <script src="./erp-ui.js"></script>
+  <script>
+    (function () {
+      const s = ERP.requireRole(["principal"]);
+      if (!s) return;
+      let db = ERP.loadDb();
+      let view = "overview";
+      let dwTab = "format";
+
+      document.getElementById("mark").innerHTML = ERPUI.buildLogoMark();
+      document.getElementById("sideName").textContent = s.name;
+      document.getElementById("topName").textContent = s.name;
+      document.getElementById("topAv").textContent = s.init || "PR";
+
+      const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 2300); };
+      const closeM = () => { document.getElementById("sb").classList.remove("open"); document.getElementById("bd").classList.remove("open"); };
+
+      function renderNav() {
+        const delayed = db.courses.filter((c) => ERP.courseStats(c).pct < 65 || c.status === "Correction Required").length;
+        const nav = [["overview", "Overview"], ["delayed", "Delayed / Flagged", delayed], ["files", "All Course Files", db.courses.length], ["hods", "HoD Performance"]];
+        document.getElementById("nav").innerHTML = nav.map(([id, l, c]) => `<button type="button" class="nav-btn ${view === id ? "active" : ""}" data-n="${id}"><span>${l}</span>${c !== undefined ? `<span class="nav-cnt tabular">${c}</span>` : ""}</button>`).join("");
+        document.querySelectorAll("[data-n]").forEach((b) => b.onclick = () => { view = b.dataset.n; closeM(); render(); });
+        document.querySelectorAll("[data-bn]").forEach((b) => b.classList.toggle("active", b.dataset.bn === view));
+      }
+
+      function tbl(list) {
+        return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Course</th><th>Dept</th><th>Faculty</th><th>Completion</th><th>Status</th><th>Action</th></tr></thead><tbody>
+          ${list.map((c) => { const cs = ERP.courseStats(c); return `<tr><td><strong style="color:var(--navy)">${ERP.esc(c.code)} — ${ERP.esc(c.name)}</strong></td><td>${ERP.esc(c.dept)}</td><td>${ERP.esc(ERP.getUser(db, c.ownerId).name)}</td><td class="tabular"><strong>${cs.pct}%</strong> (${cs.done}/46)</td><td>${ERP.badge(c.status)}</td><td><button class="btn btn-sm btn-primary" data-open="${c.id}">Inspect</button></td></tr>`; }).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">Nothing here.</td></tr>`}
+        </tbody></table></div>
+        <div class="mobile-cards">${list.map((c) => { const cs = ERP.courseStats(c); return `<div class="m-card"><div style="display:flex;justify-content:space-between;gap:8px"><strong style="color:var(--navy)">${ERP.esc(c.code)}</strong>${ERP.badge(c.status)}</div><div style="font-size:12px;color:var(--muted)">${ERP.esc(c.name)} · ${ERP.esc(c.dept)} · ${cs.pct}%</div><button class="btn btn-sm btn-primary" data-open="${c.id}">Inspect</button></div>`; }).join("")}</div>`;
+      }
+
+      function render() {
+        db = ERP.loadDb();
+        renderNav();
+        const el = document.getElementById("main");
+        const avg = Math.round(db.courses.reduce((a, c) => a + ERP.courseStats(c).pct, 0) / Math.max(1, db.courses.length));
+        const app = db.courses.filter((c) => c.status === "Dean Approved" || c.status === "Locked").length;
+        const delayed = db.courses.filter((c) => ERP.courseStats(c).pct < 65 || c.status === "Correction Required");
+
+        if (view === "overview") {
+          el.innerHTML = `<div class="page-head"><div><h1>Principal Executive Summary</h1><p>College-wide academic monitoring across all 7 departments — ${ERP.esc(db.academicYear)}.</p></div><button class="btn btn-sm" id="csvBtn">Export Compliance CSV</button></div>
+            <div class="kpi-grid"><div class="kpi-card"><span>Total Files</span><strong>${db.courses.length}</strong></div><div class="kpi-card"><span>Overall Readiness</span><strong class="copper">${avg}%</strong></div><div class="kpi-card"><span>Approved / Locked</span><strong class="green">${app}</strong></div><div class="kpi-card"><span>Escalations</span><strong class="red">${delayed.length}</strong></div></div>
+            <div class="grid-2"><div class="panel"><div class="panel-head"><h2>Department Readiness</h2></div><div class="panel-body">${ERP.DEPTS.map((d) => { const st = ERP.deptStats(db, d.code); return `<div class="dept-row"><strong>${ERP.esc(d.code)}</strong><div class="prog-track"><div class="prog-fill ${st.pct >= 90 ? "green" : st.pct < 70 ? "copper" : ""}" style="width:${st.pct}%"></div></div><strong class="tabular">${st.pct}%</strong><span style="font-size:11.5px;color:var(--muted);text-align:right">${st.approved}/${st.total}</span></div>`; }).join("")}</div></div>
+            <div class="panel"><div class="panel-head"><h2>Files Needing Attention</h2></div><div class="panel-body">${delayed.slice(0, 6).map((c) => `<div class="audit-row" style="align-items:center"><div><strong style="color:var(--navy)">${ERP.esc(c.code)} — ${ERP.esc(c.name)}</strong><div style="font-size:12px;color:var(--muted)">${ERP.esc(c.dept)} · ${ERP.courseStats(c).pct}% · ${ERP.esc(c.status)}</div></div><button class="btn btn-sm" data-open="${c.id}">View</button></div>`).join("") || `<p style="color:var(--muted)">Zero escalations.</p>`}</div></div></div>`;
+          document.getElementById("csvBtn").onclick = () => ERP.exportCsv("ISLEC_Principal_Report.csv", ["Code","Subject","Dept","Faculty","Pct","Done","Status"], db.courses.map((c) => { const cs = ERP.courseStats(c); return [c.code,c.name,c.dept,ERP.getUser(db,c.ownerId).name,cs.pct+"%",cs.done,c.status]; }));
+        } else if (view === "delayed") {
+          el.innerHTML = `<div class="page-head"><div><h1>Delayed &amp; Flagged Escalations</h1><p>Files below 65% completion or marked Correction Required.</p></div></div><div class="panel">${tbl(delayed)}</div>`;
+        } else if (view === "files") {
+          el.innerHTML = `<div class="page-head"><div><h1>All Course Files (${db.courses.length})</h1></div></div><div class="panel">${tbl(db.courses)}</div>`;
+        } else {
+          el.innerHTML = `<div class="page-head"><div><h1>HoD Performance Summary</h1></div></div><div class="panel"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Department</th><th>HoD</th><th>Login ID</th><th>Files</th><th>Approved</th><th>Avg Readiness</th></tr></thead><tbody>
+            ${ERP.DEPTS.map((d) => { const st = ERP.deptStats(db, d.code); return `<tr><td><strong>${ERP.esc(d.code)}</strong></td><td>${ERP.esc(d.hodName)}</td><td><code>${ERP.esc(d.hodId)}</code></td><td class="tabular">${st.total}</td><td class="tabular">${st.approved}</td><td><strong class="tabular">${st.pct}%</strong></td></tr>`; }).join("")}
+          </tbody></table></div></div>`;
+        }
+        el.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => openDrawer(b.dataset.open));
+      }
+
+      function openDrawer(id) {
+        const c = db.courses.find((x) => x.id === id); if (!c) return;
+        const cs = ERP.courseStats(c);
+        document.getElementById("dwT").textContent = `${c.code} — ${c.name}`;
+        document.getElementById("dwS").textContent = `${c.dept} · ${ERP.getUser(db, c.ownerId).name} · ${cs.done}/46`;
+        document.getElementById("dwB").innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <div style="display:flex;gap:6px;"><button class="btn btn-sm ${dwTab === "format" ? "btn-primary" : ""}" id="tFmt">Exact Format / PDF</button><button class="btn btn-sm ${dwTab === "items" ? "btn-primary" : ""}" id="tItems">46 Items &amp; Files</button></div>
+          <div style="display:flex;gap:6px;"><button class="btn btn-sm" id="prBtn">Print / PDF</button><button class="btn btn-sm" id="dlBtn">Download HTML</button></div>
+        </div>` + (dwTab === "format" ? ERP.buildFormatHtml(db, c) : ERPUI.renderItemsInspector(c, { canFlag: false, canApproveNa: false, notify: toast }));
+        document.getElementById("dwF").innerHTML = `${ERP.badge(c.status)}<button class="btn btn-copper btn-sm" id="remBtn">Send HoD Reminder</button>`;
+        document.getElementById("tFmt").onclick = () => { dwTab = "format"; openDrawer(id); };
+        document.getElementById("tItems").onclick = () => { dwTab = "items"; openDrawer(id); };
+        document.getElementById("prBtn").onclick = () => { dwTab = "format"; openDrawer(id); setTimeout(() => window.print(), 80); };
+        document.getElementById("dlBtn").onclick = () => { ERP.downloadCourseHtml(db, c); toast(`Downloaded ${c.code}`); };
+        document.getElementById("remBtn").onclick = () => {
+          ERP.logEvent(db, s.name, "Principal", `Sent completion reminder to ${c.dept} HoD for ${c.code}.`, c);
+          ERP.saveDb(db); toast(`Reminder logged for ${c.dept} HoD`);
+        };
+        if (dwTab === "items") ERPUI.bindItemsInspector(document.getElementById("dwB"), c, { notify: toast });
+        document.getElementById("drawer").classList.add("open");
+      }
+
+      document.getElementById("dwC").onclick = () => document.getElementById("drawer").classList.remove("open");
+      document.getElementById("drawer").onclick = (e) => { if (e.target.id === "drawer") e.target.classList.remove("open"); };
+      document.getElementById("mb").onclick = () => { document.getElementById("sb").classList.add("open"); document.getElementById("bd").classList.add("open"); };
+      document.getElementById("sc").onclick = closeM;
+      document.getElementById("bd").onclick = closeM;
+      document.querySelectorAll("[data-bn]").forEach((b) => b.onclick = () => { view = b.dataset.bn; render(); });
+      document.getElementById("logoutBtn").onclick = () => ERP.logout();
+      render();
+    })();
+  </script>
+</body>
+</html>

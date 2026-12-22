@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sign in — ISLEC Course File ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #111a5a;
+      --navy-hover: #1d297a;
+      --copper: #c95e24;
+      --canvas: #f4f5f9;
+      --surface: #ffffff;
+      --border: #dfe3ee;
+      --border-strong: #c7cde0;
+      --ink: #161a2d;
+      --ink-2: #434a63;
+      --muted: #666e89;
+      --red: #b42318;
+      --red-bg: #fef0ee;
+      --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      min-height: 100vh; min-height: 100dvh;
+      font-family: var(--font);
+      background: var(--canvas);
+      color: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px 18px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .brand-stripe {
+      position: fixed; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--copper) 0%, var(--copper) 38%, var(--navy) 38%, var(--navy) 100%);
+    }
+    .login-card {
+      width: min(400px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--copper);
+      border-radius: 12px;
+      padding: 34px 28px 28px;
+      box-shadow: 0 14px 40px rgba(17, 26, 90, 0.09);
+    }
+    .login-logo { display: flex; justify-content: center; margin-bottom: 22px; }
+    .login-logo img { max-height: 62px; max-width: 100%; object-fit: contain; }
+    h1 { margin: 0 0 20px; font-size: 21px; font-weight: 800; color: var(--navy); text-align: center; letter-spacing: -0.02em; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+    input {
+      width: 100%; min-height: 42px;
+      border: 1px solid var(--border-strong); border-radius: 7px;
+      padding: 9px 11px; font-family: inherit; font-size: 15px; background: #fff;
+    }
+    input:focus { outline: 2px solid var(--copper); outline-offset: 1px; border-color: var(--copper); }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 58px; }
+    .pw-toggle {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px;
+    }
+    .pw-toggle:hover { color: var(--navy); }
+    .err {
+      display: none; margin: 0 0 12px; padding: 9px 11px; border-radius: 7px;
+      background: var(--red-bg); color: var(--red); font-size: 12.5px; font-weight: 600;
+    }
+    .err.show { display: block; }
+    button[type="submit"] {
+      width: 100%; min-height: 42px; border: 0; border-radius: 7px;
+      background: var(--navy); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    button[type="submit"]:hover { background: var(--navy-hover); }
+  </style>
+</head>
+<body>
+  <div class="brand-stripe" aria-hidden="true"></div>
+  <main class="login-card">
+    <div class="login-logo">
+      <img src="./islec-logo.png" alt="ISL Engineering College" />
+    </div>
+    <h1>Sign in</h1>
+    <form id="loginForm" autocomplete="on">
+      <div class="field">
+        <label for="loginId">ID</label>
+        <input id="loginId" type="text" autocomplete="username" required autofocus />
+      </div>
+      <div class="field">
+        <label for="loginPw">Password</label>
+        <div class="pw-wrap">
+          <input id="loginPw" type="password" autocomplete="current-password" required />
+          <button type="button" class="pw-toggle" id="pwToggle">Show</button>
+        </div>
+      </div>
+      <p class="err" id="loginErr" role="alert">Invalid ID or password.</p>
+      <button type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      const SESSION_KEY = "islec_portal_session";
+
+      const USERS = {
+        "chairman":                 { pw: "ISLEC@2026", role: "chairman", page: "chairman.html", name: "Chairman" },
+        "chairman@islec.edu.in":    { pw: "ISLEC@2026", role: "chairman", page: "chairman.html", name: "Chairman" },
+
+        "dean":                     { pw: "ISLEC@2026", role: "dean",     page: "dean.html",     name: "Dr. Mohammed Abdul Bari" },
+        "dean.academics@islec.edu.in": { pw: "ISLEC@2026", role: "dean",  page: "dean.html",     name: "Dr. Mohammed Abdul Bari" },
+
+        "hod.it":                   { pw: "ISLEC@2026", role: "hod",      page: "hod.html",      dept: "IT",  name: "Dr. S. Prakash Rao" },
+        "hod.it@islec.edu.in":      { pw: "ISLEC@2026", role: "hod",      page: "hod.html",      dept: "IT",  name: "Dr. S. Prakash Rao" },
+        "hod.cse":                  { pw: "ISLEC@2026", role: "hod",      page: "hod.html",      dept: "CSE", name: "Dr. K. Anitha Reddy" },
+        "hod.cse@islec.edu.in":     { pw: "ISLEC@2026", role: "hod",      page: "hod.html",      dept: "CSE", name: "Dr. K. Anitha Reddy" },
+
+        "ahad.it":                  { pw: "ISLEC@2026", role: "faculty",  page: "faculty.html",  facultyKey: "ahad",   name: "Dr. Abdul Ahad Afroz" },
+        "ahad@islec.edu.in":        { pw: "ISLEC@2026", role: "faculty",  page: "faculty.html",  facultyKey: "ahad",   name: "Dr. Abdul Ahad Afroz" },
+        "javeed.it":                { pw: "ISLEC@2026", role: "faculty",  page: "faculty.html",  facultyKey: "javeed", name: "Mr. Mohammed Javeed" },
+        "javeed@islec.edu.in":      { pw: "ISLEC@2026", role: "faculty",  page: "faculty.html",  facultyKey: "javeed", name: "Mr. Mohammed Javeed" },
+        "imran.cse":                { pw: "ISLEC@2026", role: "faculty",  page: "faculty.html",  facultyKey: "imran",  name: "Dr. Syed Imran" },
+        "syed.imran@islec.edu.in":  { pw: "ISLEC@2026", role: "faculty",  page: "faculty.html",  facultyKey: "imran",  name: "Dr. Syed Imran" }
+      };
+
+      // If already signed in, jump directly to that role's HTML page
+      try {
+        const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (s && s.page) { window.location.replace(s.page); return; }
+      } catch {}
+
+      document.getElementById("pwToggle").addEventListener("click", () => {
+        const i = document.getElementById("loginPw");
+        const b = document.getElementById("pwToggle");
+        const show = i.type === "password";
+        i.type = show ? "text" : "password";
+        b.textContent = show ? "Hide" : "Show";
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("loginId").value.trim().toLowerCase();
+        const pw = document.getElementById("loginPw").value;
+        const u = USERS[id];
+        if (!u || u.pw !== pw) {
+          document.getElementById("loginErr").classList.add("show");
+          return;
+        }
+        document.getElementById("loginErr").classList.remove("show");
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          id,
+          role: u.role,
+          page: u.page,
+          name: u.name,
+          dept: u.dept || "",
+          facultyKey: u.facultyKey || ""
+        }));
+        window.location.href = u.page;
+      });
+    })();
+  </script>
+</body>
+</html>

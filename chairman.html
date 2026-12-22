@@ -1,0 +1,1624 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ISLEC Chairman Portal — Course File ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #111a5a;
+      --navy-deep: #0b113d;
+      --navy-hover: #1d297a;
+      --copper: #c95e24;
+      --copper-soft: #fdf2eb;
+      --copper-border: #f0cbb4;
+      --canvas: #f4f5f9;
+      --surface: #ffffff;
+      --alt: #f8f9fc;
+      --border: #dfe3ee;
+      --border-strong: #c7cde0;
+      --ink: #161a2d;
+      --ink-2: #434a63;
+      --muted: #666e89;
+      --green: #147a4b;
+      --green-bg: #eaf6f0;
+      --blue: #1d4fbe;
+      --blue-bg: #edf3fe;
+      --amber: #b2620a;
+      --amber-bg: #fef5e7;
+      --red: #b42318;
+      --red-bg: #fef0ee;
+      --sidebar-w: 256px;
+      --radius: 10px;
+      --radius-sm: 7px;
+      --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.48;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--copper);
+      outline-offset: 2px;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .brand-stripe {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--copper) 0%, var(--copper) 38%, var(--navy) 38%, var(--navy) 100%);
+      z-index: 95;
+    }
+
+    /* ---------- MINIMAL LOGIN PAGE ---------- */
+    .login-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      background: var(--canvas);
+    }
+    .login-screen.hidden { display: none; }
+    .login-card {
+      width: min(400px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--copper);
+      border-radius: 12px;
+      padding: 34px 28px 28px;
+      box-shadow: 0 14px 40px rgba(17, 26, 90, 0.09);
+    }
+    .login-logo {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+    .login-logo img {
+      max-height: 62px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+    .login-card h1 {
+      margin: 0 0 20px;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--navy);
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      background: #fff;
+      font-size: 14px;
+    }
+    .field input:focus { border-color: var(--copper); }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 58px; }
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px;
+    }
+    .pw-toggle:hover { color: var(--navy); }
+    .login-err {
+      display: none;
+      margin: 0 0 12px;
+      padding: 9px 11px;
+      border-radius: 7px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .login-err.show { display: block; }
+
+    /* ---------- BUTTONS ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 38px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn:hover { background: var(--alt); }
+    .btn-primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-hover); border-color: var(--navy-hover); }
+    .btn-copper { background: var(--copper); border-color: var(--copper); color: #fff; }
+    .btn-copper:hover { background: #b2501b; border-color: #b2501b; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-danger { color: var(--red); border-color: #f0c2be; background: #fff; }
+    .btn-danger:hover { background: var(--red-bg); }
+    .btn-sm { min-height: 32px; padding: 5px 10px; font-size: 12px; }
+
+    /* ---------- APP SHELL ---------- */
+    .app-shell {
+      display: none;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: 3px;
+    }
+    .app-shell.open { display: grid; }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--navy);
+      color: #e6ebfa;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 3px;
+      height: calc(100vh - 3px);
+      height: calc(100dvh - 3px);
+      overflow-y: auto;
+      padding: 16px 12px 14px;
+      z-index: 70;
+    }
+    .side-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 61, 0.48);
+      z-index: 65;
+    }
+    .side-backdrop.open { display: block; }
+
+    .side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 6px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 12px;
+    }
+    .side-brand { display: flex; align-items: center; gap: 10px; }
+    .side-mark {
+      width: 34px; height: 34px;
+      border-radius: 7px;
+      background: #fff;
+      display: grid; place-items: center;
+      flex-shrink: 0;
+    }
+    .side-brand strong { display: block; color: #fff; font-size: 13.5px; font-weight: 800; line-height: 1.15; }
+    .side-brand span { display: block; color: #aeb8e0; font-size: 11px; }
+    .side-close {
+      display: none;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: transparent; color: #fff;
+      border-radius: 6px; width: 32px; height: 32px;
+      align-items: center; justify-content: center;
+    }
+
+    .exec-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 10px 11px;
+      margin-bottom: 14px;
+    }
+    .exec-chip strong { display: block; font-size: 13px; color: #fff; font-weight: 700; }
+    .exec-chip span {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 3px; font-size: 11px; color: #f4be9c; font-weight: 600;
+    }
+    .exec-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--copper); }
+
+    .nav-label {
+      padding: 8px 10px 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #939dcb;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      margin-bottom: 2px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #d6dcf5;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+    .nav-btn.active {
+      background: #fff;
+      color: var(--navy);
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 var(--copper);
+    }
+    .nav-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .nav-left svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .nav-cnt {
+      font-size: 11px; font-weight: 700;
+      padding: 1px 7px; border-radius: 99px;
+      background: rgba(201, 94, 36, 0.3); color: #ffd9c2;
+    }
+    .nav-btn.active .nav-cnt { background: var(--copper-soft); color: var(--copper); }
+
+    .side-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex; flex-direction: column; gap: 8px;
+      font-size: 11px; color: #9ea8d4;
+    }
+    .side-ghost-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px; font-weight: 600;
+    }
+    .side-ghost-btn:hover { background: rgba(255, 255, 255, 0.1); }
+
+    /* Main Column */
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 3px;
+      z-index: 40;
+      min-height: 68px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .top-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .menu-btn {
+      display: none;
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff; color: var(--navy);
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .top-logo { height: 44px; width: auto; max-width: 185px; object-fit: contain; display: block; flex-shrink: 0; }
+    .top-div { width: 1px; height: 32px; background: var(--border); flex-shrink: 0; }
+    .top-title { min-width: 0; }
+    .top-title strong { display: block; font-size: 14px; color: var(--navy); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-title span { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .top-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .sem-pill {
+      padding: 6px 11px;
+      border-radius: 99px;
+      background: var(--alt);
+      border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .sem-pill.locked {
+      background: var(--copper-soft);
+      border-color: var(--copper-border);
+      color: var(--copper);
+    }
+    .user-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 10px 4px 4px;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      background: #fff;
+    }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--copper); color: #fff;
+      font-size: 12px; font-weight: 800;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .user-meta { line-height: 1.2; }
+    .user-meta strong { display: block; font-size: 12.5px; color: var(--ink); }
+    .user-meta span { display: block; font-size: 11px; color: var(--muted); }
+
+    /* Content */
+    .content {
+      width: 100%;
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 22px 26px 40px;
+      flex: 1;
+    }
+    .page-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 14px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .page-head h1 { margin: 0; font-size: clamp(20px, 2vw, 24px); font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+    .page-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); max-width: 72ch; }
+    .head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Alert strip */
+    .notice {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--copper-border);
+      background: var(--copper-soft);
+      color: #6b2e0e;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi-card span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi-card strong { display: block; font-size: clamp(24px, 2.3vw, 30px); font-weight: 800; color: var(--navy); margin-top: 4px; letter-spacing: -0.03em; line-height: 1.1; }
+    .kpi-card strong.copper { color: var(--copper); }
+    .kpi-card strong.green { color: var(--green); }
+    .kpi-card strong.red { color: var(--red); }
+    .kpi-card small { display: block; margin-top: 4px; font-size: 11.5px; color: var(--muted); }
+
+    /* Grids & Panels */
+    .grid-main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+    .grid-depts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .panel + .panel { margin-top: 16px; }
+    .panel-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .panel-head h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--navy); }
+    .panel-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .panel-body { padding: 16px 18px; }
+
+    /* Progress Bars */
+    .prog-track { height: 8px; border-radius: 99px; background: #e8ecf4; overflow: hidden; min-width: 60px; }
+    .prog-fill { height: 100%; border-radius: 99px; background: var(--navy); transition: width 0.25s ease; }
+    .prog-fill.green { background: var(--green); }
+    .prog-fill.copper { background: var(--copper); }
+
+    .dept-bar-row {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr) 46px 92px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eef0f6;
+      cursor: pointer;
+    }
+    .dept-bar-row:hover { background: var(--alt); margin: 0 -10px; padding: 10px; border-radius: 7px; }
+    .dept-bar-row:last-child { border-bottom: 0; }
+    .dept-bar-row strong.code { color: var(--navy); display: block; font-size: 13px; }
+    .dept-bar-row span.sub { color: var(--muted); display: block; font-size: 11.5px; }
+
+    .dept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex; flex-direction: column; gap: 10px;
+      cursor: pointer;
+    }
+    .dept-card:hover { border-color: #aeb8d8; }
+    .dept-card.warn { border-top-color: var(--copper); }
+    .dept-card h3 { margin: 0; font-size: 16px; color: var(--navy); font-weight: 800; }
+    .dept-card .meta { font-size: 12px; color: var(--muted); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 99px;
+      font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .b-green { background: var(--green-bg); color: var(--green); }
+    .b-blue { background: var(--blue-bg); color: var(--blue); }
+    .b-copper { background: var(--copper-soft); color: var(--copper); }
+    .b-amber { background: var(--amber-bg); color: var(--amber); }
+    .b-red { background: var(--red-bg); color: var(--red); }
+    .b-navy { background: #eef1fa; color: var(--navy); }
+
+    /* Leadership Summary Strip */
+    .leader-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .leader-card {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--copper);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: var(--alt);
+    }
+    .leader-card strong { display: block; color: var(--navy); font-size: 13px; }
+    .leader-card span { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+
+    /* Tables + Mobile Cards */
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; width: 100%; }
+    .input, .select {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      background: #fff;
+      min-height: 38px;
+      font-size: 13px;
+    }
+    .input { flex: 1; min-width: 210px; }
+
+    .desktop-tbl { overflow-x: auto; }
+    table.tbl { width: 100%; border-collapse: collapse; text-align: left; }
+    .tbl th {
+      background: var(--alt);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 12px; font-weight: 700; color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .tbl td { padding: 12px 14px; border-bottom: 1px solid #eef0f6; font-size: 13px; vertical-align: middle; }
+    .tbl tr:last-child td { border-bottom: 0; }
+    .tbl tr:hover td { background: #fafbfe; }
+
+    .mobile-cards { display: none; flex-direction: column; gap: 10px; padding: 12px; }
+    .m-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 13px;
+      background: #fff;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+
+    /* Audit list */
+    .audit-row {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 12px; padding: 10px 0; border-bottom: 1px solid #eef0f6; font-size: 12.5px;
+    }
+    .audit-row:last-child { border-bottom: 0; }
+    .audit-row strong { color: var(--navy); }
+    .audit-time { color: var(--muted); white-space: nowrap; font-size: 11.5px; }
+
+    /* Drawer / Modal */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(11, 17, 61, 0.48);
+      z-index: 100;
+      display: none;
+      align-items: stretch; justify-content: flex-end;
+    }
+    .overlay.open { display: flex; }
+    .overlay.center { align-items: center; justify-content: center; padding: 18px; }
+    .drawer {
+      width: min(860px, 100vw);
+      background: var(--canvas);
+      display: flex; flex-direction: column;
+      height: 100%;
+      box-shadow: -8px 0 36px rgba(11, 17, 61, 0.24);
+    }
+    .drawer-head {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      border-top: 3px solid var(--copper);
+      padding: 16px 20px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    }
+    .drawer-head h2 { margin: 0; font-size: 17px; color: var(--navy); font-weight: 800; }
+    .drawer-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .drawer-body { padding: 18px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .drawer-foot {
+      background: #fff; border-top: 1px solid var(--border);
+      padding: 13px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .cover-kv {
+      width: 100%; border-collapse: collapse; font-size: 13px; background: #fff;
+    }
+    .cover-kv td { border: 1px solid var(--border); padding: 8px 12px; }
+    .cover-kv td:first-child { width: 38%; font-weight: 700; color: var(--ink-2); background: var(--alt); }
+
+    .dialog {
+      width: min(460px, 100%);
+      background: #fff; border-radius: 12px; border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(11, 17, 61, 0.28);
+    }
+    .dialog-head { padding: 15px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .dialog-head h3 { margin: 0; font-size: 16px; color: var(--navy); }
+    .dialog-body { padding: 16px 18px; }
+    .dialog-foot { padding: 12px 18px; border-top: 1px solid var(--border); background: var(--alt); display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Mobile Bottom Nav */
+    .bottom-nav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: #fff; border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .bnav-btn {
+      border: 0; background: transparent;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10.5px; font-weight: 600; color: var(--muted); padding: 4px 2px;
+    }
+    .bnav-btn svg { width: 19px; height: 19px; }
+    .bnav-btn.active { color: var(--navy); font-weight: 800; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--navy); color: #fff;
+      padding: 10px 15px; border-radius: 8px;
+      border-left: 4px solid var(--copper);
+      font-size: 13px; font-weight: 600;
+      z-index: 160; opacity: 0; pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .grid-main, .grid-2 { grid-template-columns: 1fr; }
+      .leader-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
+      .app-shell.open { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed; top: 3px; left: 0; bottom: 0;
+        width: min(290px, 84vw);
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .side-close { display: inline-flex; }
+      .menu-btn { display: inline-flex; }
+      .top-div, .top-title, .sem-pill { display: none; }
+      .topbar { padding: 8px 14px; }
+      .content { padding: 16px 14px 86px; }
+      .app-shell.open ~ .bottom-nav { display: grid; }
+      .toast { bottom: 76px; left: 14px; right: 14px; text-align: center; }
+    }
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .top-logo { height: 36px; max-width: 148px; }
+      .user-meta { display: none; }
+      .user-chip { padding: 2px; border: 0; }
+      .dept-bar-row { grid-template-columns: 74px minmax(0, 1fr) 40px; }
+      .dept-bar-row .dept-meta { display: none; }
+      .desktop-tbl { display: none; }
+      .mobile-cards { display: flex; }
+      .field input, .field select, .input, .select { font-size: 16px; min-height: 42px; }
+      .head-actions { width: 100%; }
+      .head-actions .btn { flex: 1; }
+    }
+
+    /* Official Printable ISLEC Course File Format (exact March 2026 PDF match) */
+    .cf-paper {
+      background: #fff;
+      border: 1px solid #cbd2e0;
+      border-radius: 4px;
+      padding: 26px 32px 20px;
+      color: #111;
+      font-family: Georgia, "Times New Roman", serif;
+      box-shadow: 0 4px 18px rgba(17, 26, 90, 0.08);
+    }
+    .cf-paper + .cf-paper { margin-top: 18px; }
+    .cf-hdr { text-align: center; padding-bottom: 10px; margin-bottom: 10px; }
+    .cf-hdr img { max-height: 76px; max-width: 100%; object-fit: contain; display: block; margin: 0 auto; }
+    .cf-hdr .cf-addr {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 10.5px;
+      color: #111;
+      line-height: 1.35;
+      margin-top: 4px;
+    }
+    .cf-dept {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #111;
+      letter-spacing: 0.02em;
+      margin: 6px 0 8px;
+      border-bottom: 1px dashed #333;
+      display: inline-block;
+      padding-bottom: 1px;
+    }
+    .cf-title {
+      text-align: center;
+      color: #1e73be;
+      font-size: 20px;
+      font-weight: 700;
+      margin: 6px 0 14px;
+      letter-spacing: 0.03em;
+    }
+    .cf-meta {
+      width: 82%;
+      margin: 0 auto 18px;
+      border-collapse: collapse;
+    }
+    .cf-meta td {
+      border: 1px solid #111;
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+    .cf-meta td:first-child { width: 42%; font-weight: 700; color: #111; }
+    .cf-toc {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .cf-toc th {
+      background: #8cc63f;
+      color: #111;
+      border: 1px solid #111;
+      padding: 6px 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .cf-toc td {
+      border: 1px solid #111;
+      padding: 4px 8px;
+      font-size: 11.8px;
+      line-height: 1.28;
+      vertical-align: middle;
+    }
+    .cf-toc td.sno { width: 52px; text-align: center; }
+    .cf-toc td.st { width: 96px; text-align: center; font-family: var(--font); font-size: 10.5px; font-weight: 700; }
+    .cf-foot {
+      margin-top: 16px;
+      padding-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #222;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 10mm 12mm; }
+      body * { visibility: hidden !important; }
+      .cf-print-zone, .cf-print-zone * { visibility: visible !important; }
+      .cf-print-zone {
+        position: absolute !important;
+        left: 0; top: 0; width: 100%;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .cf-paper {
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        page-break-after: always;
+      }
+      .cf-paper:last-child { page-break-after: auto; }
+      .cf-toc th { background: #8cc63f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-stripe"></div>
+
+  <!-- MINIMAL CHAIRMAN LOGIN PAGE -->
+  <section class="login-screen" id="loginScreen" aria-label="Chairman Sign in">
+    <div class="login-card">
+      <div class="login-logo">
+        <img src="./islec-logo.png" alt="ISL Engineering College" />
+      </div>
+      <h1>Sign in</h1>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginId">ID</label>
+          <input id="loginId" type="text" autocomplete="username" required autofocus />
+        </div>
+        <div class="field">
+          <label for="loginPw">Password</label>
+          <div class="pw-wrap">
+            <input id="loginPw" type="password" autocomplete="current-password" required />
+            <button class="pw-toggle" type="button" id="pwToggle">Show</button>
+          </div>
+        </div>
+        <p class="login-err" id="loginErr" role="alert">Invalid ID or password.</p>
+        <button class="btn btn-primary" type="submit" style="width:100%;min-height:42px;font-size:14px;">Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CHAIRMAN EXECUTIVE PORTAL -->
+  <div class="side-backdrop" id="sideBackdrop"></div>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar" aria-label="Chairman navigation">
+      <div class="side-head">
+        <div class="side-brand">
+          <div class="side-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="26" height="26">
+              <rect width="36" height="36" rx="5" fill="#111a5a"/>
+              <circle cx="18" cy="7.5" r="3.4" fill="#fff"/>
+              <polygon points="16.4,12.5 16.4,28 8,28" fill="#fff"/>
+              <polygon points="19.6,12.5 19.6,28 28,28" fill="#fff"/>
+              <polygon points="6,30.5 13,22 10.5,30.5" fill="#c95e24"/>
+              <polygon points="30,30.5 23,22 25.5,30.5" fill="#c95e24"/>
+            </svg>
+          </div>
+          <div>
+            <strong>ISLEC Course File ERP</strong>
+            <span>Chairman Office</span>
+          </div>
+        </div>
+        <button class="side-close" type="button" id="sideCloseBtn" aria-label="Close menu">✕</button>
+      </div>
+
+      <div class="exec-chip">
+        <strong>Chairman</strong>
+        <span><span class="exec-dot"></span>Super Admin 1 · Full Access</span>
+      </div>
+
+      <div class="nav-label">Governance</div>
+      <nav id="sideNav"></nav>
+
+      <div class="side-foot">
+        <div>AY 2025–26 · Even Sem<br />Standardized 46-item format</div>
+        <button class="side-ghost-btn" type="button" id="signOutBtn">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="menu-btn" type="button" id="menuBtn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <img src="./islec-logo.png" alt="ISL Engineering College" class="top-logo" />
+          <div class="top-div"></div>
+          <div class="top-title">
+            <strong>Executive Course File Governance</strong>
+            <span>Approved by AICTE · Affiliated to Osmania University</span>
+          </div>
+        </div>
+        <div class="top-right">
+          <span class="sem-pill" id="semPill">AY 2025–26 · Even Sem</span>
+          <div class="user-chip">
+            <div class="avatar">CH</div>
+            <div class="user-meta">
+              <strong>Chairman</strong>
+              <span>Super Admin 1</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="mainContent"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="bnav-btn active" data-bnav="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Overview
+    </button>
+    <button class="bnav-btn" data-bnav="depts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9v.01M15 9v.01M9 13v.01M15 13v.01"/></svg>
+      Depts
+    </button>
+    <button class="bnav-btn" data-bnav="files">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Files
+    </button>
+    <button class="bnav-btn" data-bnav="controls">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Controls
+    </button>
+  </nav>
+
+  <!-- Course File Executive Drawer -->
+  <div class="overlay" id="fileDrawer" role="dialog" aria-modal="true">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h2 id="dwTitle">Course File</h2>
+          <p id="dwSub"></p>
+        </div>
+        <button class="btn btn-sm" type="button" id="dwCloseBtn">Close</button>
+      </div>
+      <div class="drawer-body" id="dwBody"></div>
+      <div class="drawer-foot" id="dwFoot"></div>
+    </div>
+  </div>
+
+  <!-- Add Admin/HoD Modal -->
+  <div class="overlay center" id="addAdminModal" role="dialog" aria-modal="true">
+    <div class="dialog">
+      <div class="dialog-head">
+        <h3>Add Admin / HoD Account</h3>
+        <button class="btn btn-sm" type="button" id="closeAdminModal">Close</button>
+      </div>
+      <div class="dialog-body">
+        <div class="field"><label for="admName">Full name</label><input id="admName" placeholder="e.g., Dr. S. Ahmed" /></div>
+        <div class="field"><label for="admEmail">College email</label><input id="admEmail" type="email" placeholder="name@islec.edu.in" /></div>
+        <div class="field"><label for="admRole">Role</label><select id="admRole"><option value="HoD">HoD (Dept Admin)</option><option value="DQAC">DQAC Reviewer</option></select></div>
+        <div class="field"><label for="admDept">Department</label><select id="admDept"><option>IT</option><option>CSE</option><option>ECE</option><option>AI &amp; DS</option><option>ME</option><option>CIVIL</option><option>MBA</option></select></div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn" type="button" id="cancelAdminModal">Cancel</button>
+        <button class="btn btn-primary" type="button" id="saveAdminBtn">Create account</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const SESSION_KEY = "islec_chairman_session_v1";
+      const DATA_KEY = "islec_chairman_data_v1";
+
+      // Credentials for Chairman Login
+      const CHAIRMAN_IDS = ["chairman", "chairman@islec.edu.in"];
+      const CHAIRMAN_PW = "ISLEC@2026";
+
+      // Verbatim Institute Vision & Mission extracted from real ISLEC IT Course File
+      const INSTITUTE_VISION = "Strive continuously for excellence in professional education through Quality, Innovation, Team Work and Value creation, to emerge as a premier Institute in the State and the Nation.";
+      const INSTITUTE_MISSION = [
+        "To impart quality professional education that meets the needs of present and emerging technological world.",
+        "To strive for student achievement and success, while preparing them for life, career and leadership.",
+        "To produce graduates with professional ethics and responsibility towards the development of industry and the society and for sustainable development.",
+        "To ensure abilities in the graduates to lead technical and management teams for conception, development and management of projects for industrial and national development.",
+        "To forge mutually beneficial relationships with government organizations, industries, society and the alumni."
+      ];
+
+      function seedData() {
+        return {
+          academicYear: "2025–26 · Even Sem",
+          semesterLocked: false,
+          departments: [
+            { code: "IT", name: "Information Technology", hod: "Dr. S. Prakash Rao" },
+            { code: "CSE", name: "Computer Science & Engineering", hod: "Dr. K. Anitha Reddy" },
+            { code: "ECE", name: "Electronics & Communication Engg", hod: "Dr. R. Venkatesh" },
+            { code: "AI & DS", name: "AI & Data Science", hod: "Dr. Farah Naaz" },
+            { code: "ME", name: "Mechanical Engineering", hod: "Dr. Mohd. Abdul Rahman" },
+            { code: "CIVIL", name: "Civil Engineering", hod: "Dr. N. Kavitha" },
+            { code: "MBA", name: "Master of Business Administration", hod: "Dr. Z. Fatima" }
+          ],
+          leaders: [
+            { id: "l1", name: "Chairman", role: "Chairman", tier: "Super Admin 1", dept: "Institution", email: "chairman@islec.edu.in", status: "Active" },
+            { id: "l2", name: "Dr. Mohammed Abdul Bari", role: "Dean Academics & Professor", tier: "Super Admin 2", dept: "CSE / Institution", email: "dean.academics@islec.edu.in", status: "Active" },
+            { id: "l3", name: "Dr. S. Prakash Rao", role: "HoD", tier: "Dept Admin", dept: "IT", email: "hod.it@islec.edu.in", status: "Active" },
+            { id: "l4", name: "Dr. K. Anitha Reddy", role: "HoD", tier: "Dept Admin", dept: "CSE", email: "hod.cse@islec.edu.in", status: "Active" },
+            { id: "l5", name: "Dr. R. Venkatesh", role: "HoD", tier: "Dept Admin", dept: "ECE", email: "hod.ece@islec.edu.in", status: "Active" },
+            { id: "l6", name: "Dr. Farah Naaz", role: "HoD", tier: "Dept Admin", dept: "AI & DS", email: "hod.aids@islec.edu.in", status: "Active" },
+            { id: "l7", name: "Dr. Mohd. Abdul Rahman", role: "HoD", tier: "Dept Admin", dept: "ME", email: "hod.me@islec.edu.in", status: "Active" },
+            { id: "l8", name: "Dr. N. Kavitha", role: "HoD", tier: "Dept Admin", dept: "CIVIL", email: "hod.civil@islec.edu.in", status: "Active" },
+            { id: "l9", name: "Dr. Z. Fatima", role: "HoD", tier: "Dept Admin", dept: "MBA", email: "hod.mba@islec.edu.in", status: "Active" }
+          ],
+          // Real IT course files from isl-deliverable-1 + representative college files
+          files: [
+            { id: "f1", code: "PC501IT", name: "Automata Theory", dept: "IT", yearSem: "III Year / V Sem", section: "3rd IT", faculty: "Dr. Abdul Ahad Afroz", designation: "Assistant Professor", ay: "2024–25", done: 44, total: 46, status: "Dean Approved", dqac: "All 30 tables & 37 proofs verified. Minor typo fixed in header.", source: "Real IT docx (15.8 MB)" },
+            { id: "f2", code: "PC502IT", name: "Operating System", dept: "IT", yearSem: "III Year / V Sem", section: "IT", faculty: "Mr. Mohammed Javeed", designation: "Assistant Professor", ay: "2024–25", done: 42, total: 46, status: "HoD Verified", dqac: "Pending final CO attainment sheet (#44) verification.", source: "Real IT docx (6.1 MB)" },
+            { id: "f3", code: "PE732IT", name: "Cyber Security", dept: "IT", yearSem: "IV Year / VII Sem", section: "IT", faculty: "Mr. Mohammed Javeed", designation: "Assistant Professor", ay: "2024–25", done: 43, total: 46, status: "HoD Verified", dqac: "28 proofs attached. Ready for Dean final sign-off.", source: "Real IT docx (7.2 MB)" },
+            { id: "f4", code: "PC505IT", name: "Software Engineering", dept: "IT", yearSem: "III Year / V Sem", section: "IT", faculty: "T Anita", designation: "Assistant Professor", ay: "2024–25", done: 18, total: 46, status: "In Progress", dqac: "Template initialized (1–46 numbering); proofs pending.", source: "Real IT template" },
+            { id: "f5", code: "CS401", name: "Database Management Systems", dept: "CSE", yearSem: "II Year / IV Sem", section: "Sec A", faculty: "Dr. Syed Imran", designation: "Associate Professor", ay: "2025–26", done: 32, total: 46, status: "Correction Required", dqac: "Upload CIE-II best/avg/worst scripts (#35) & Sheet2 totals (#44).", source: "Active pilot" },
+            { id: "f6", code: "CS801", name: "Cloud Computing", dept: "CSE", yearSem: "IV Year / VIII Sem", section: "Sec A", faculty: "Mr. Arvind Kumar", designation: "Assistant Professor", ay: "2025–26", done: 46, total: 46, status: "Dean Approved", dqac: "Complete — ready for NBA audit archive.", source: "Active pilot" },
+            { id: "f7", code: "EC402", name: "Digital Signal Processing", dept: "ECE", yearSem: "II Year / IV Sem", section: "Sec A", faculty: "Mr. Ravi Kumar G", designation: "Assistant Professor", ay: "2025–26", done: 46, total: 46, status: "Dean Approved", dqac: "Verified cleanly by HoD & Dean.", source: "Active pilot" },
+            { id: "f8", code: "AD401", name: "Statistical Foundations for AI", dept: "AI & DS", yearSem: "II Year / IV Sem", section: "Sec A", faculty: "Ms. Sana Tabassum", designation: "Assistant Professor", ay: "2025–26", done: 41, total: 46, status: "HoD Verified", dqac: "Pending Dean review.", source: "Active pilot" },
+            { id: "f9", code: "ME404", name: "Kinematics of Machinery", dept: "ME", yearSem: "II Year / IV Sem", section: "Sec A", faculty: "Mr. Harish Babu", designation: "Assistant Professor", ay: "2025–26", done: 26, total: 46, status: "In Progress", dqac: "Lesson plan & CIE-I uploaded; awaiting remedial logs.", source: "Active pilot" },
+            { id: "f10", code: "CE401", name: "Structural Analysis I", dept: "CIVIL", yearSem: "II Year / IV Sem", section: "Sec A", faculty: "Ms. Padma Latha", designation: "Assistant Professor", ay: "2025–26", done: 36, total: 46, status: "Submitted", dqac: "Awaiting HoD verification.", source: "Active pilot" },
+            { id: "f11", code: "MB204", name: "Financial Management", dept: "MBA", yearSem: "I Year / II Sem", section: "Sec A", faculty: "Dr. Z. Fatima", designation: "Professor & HoD", ay: "2025–26", done: 46, total: 46, status: "Dean Approved", dqac: "All sections verified & approved.", source: "Active pilot" }
+          ],
+          audit: [
+            { text: "Loaded 4 real IT course files (PC501IT, PC502IT, PE732IT, PC505IT) with DQAC remarks.", actor: "System", time: "Today" },
+            { text: "Approved Automata Theory (PC501IT) and Cloud Computing (CS801).", actor: "Dr. Mohammed Abdul Bari (Dean)", time: "Yesterday" },
+            { text: "Flagged CS401 DBMS (#35 CIE-II samples, #44 Attainment sheet).", actor: "Dr. K. Anitha Reddy (HoD CSE)", time: "20 Mar" },
+            { text: "Standardized numbering note: #39 in Anitha template maps to #40 in March 2026 PDF.", actor: "DQAC", time: "18 Mar" }
+          ]
+        };
+      }
+
+      let data = (() => {
+        try {
+          const raw = localStorage.getItem(DATA_KEY);
+          return raw ? JSON.parse(raw) : seedData();
+        } catch { return seedData(); }
+      })();
+
+      let view = "overview";
+      let deptFilter = "ALL";
+      let statusFilter = "ALL";
+      let searchQ = "";
+      let activeFileId = null;
+
+      function save() { localStorage.setItem(DATA_KEY, JSON.stringify(data)); }
+      function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[m])); }
+      function log(text) {
+        const t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        data.audit.unshift({ text, actor: "Chairman (Super Admin 1)", time: `Today, ${t}` });
+        if (data.audit.length > 30) data.audit.length = 30;
+        save();
+      }
+      let toastT;
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastT);
+        toastT = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      function badge(status) {
+        const map = {
+          "Dean Approved": "b-green",
+          "Locked": "b-navy",
+          "HoD Verified": "b-copper",
+          "Submitted": "b-blue",
+          "In Progress": "b-amber",
+          "Correction Required": "b-red"
+        };
+        return `<span class="badge ${map[status] || "b-navy"}"><span class="badge-dot"></span>${esc(status)}</span>`;
+      }
+
+      function deptStats(code) {
+        const list = data.files.filter((f) => f.dept === code);
+        const pct = list.length ? Math.round(list.reduce((s, f) => s + (f.done / f.total) * 100, 0) / list.length) : 0;
+        const approved = list.filter((f) => f.status === "Dean Approved" || f.status === "Locked").length;
+        return { total: list.length, pct, approved };
+      }
+
+      function closeMenu() {
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("sideBackdrop").classList.remove("open");
+      }
+
+      function renderChrome() {
+        const pill = document.getElementById("semPill");
+        pill.textContent = data.semesterLocked ? `${data.academicYear} · Locked` : data.academicYear;
+        pill.className = "sem-pill" + (data.semesterLocked ? " locked" : "");
+
+        const items = [
+          ["overview", "Overview", "grid"],
+          ["depts", "Departments (7)", "building"],
+          ["files", "All Course Files", "folder", data.files.length],
+          ["admins", "Admins & HoDs", "users", data.leaders.length],
+          ["controls", "Semester Controls", "settings"]
+        ];
+        const icons = {
+          grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+          building: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9v.01M15 9v.01M9 13v.01M15 13v.01"/>',
+          folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+          users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>',
+          settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
+        };
+        document.getElementById("sideNav").innerHTML = items.map(([id, label, ic, cnt]) => `
+          <button type="button" class="nav-btn ${view === id ? "active" : ""}" data-nav="${id}">
+            <span class="nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[ic]}</svg><span>${label}</span></span>
+            ${cnt !== undefined ? `<span class="nav-cnt tabular">${cnt}</span>` : ""}
+          </button>
+        `).join("");
+        document.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.nav; closeMenu(); render(); }));
+        document.querySelectorAll("[data-bnav]").forEach((b) => b.classList.toggle("active", b.dataset.bnav === view));
+      }
+
+      function renderOverview() {
+        const total = data.files.length;
+        const avg = Math.round(data.files.reduce((s, f) => s + (f.done / f.total) * 100, 0) / total);
+        const approved = data.files.filter((f) => f.status === "Dean Approved" || f.status === "Locked").length;
+        const flagged = data.files.filter((f) => f.status === "Correction Required").length;
+        const waiting = data.files.filter((f) => f.status === "HoD Verified" || f.status === "Submitted").length;
+
+        return `
+          <div class="page-head">
+            <div>
+              <h1>Chairman Overview</h1>
+              <p>Institution-wide Course File readiness across all 7 ISLEC departments — including real IT department course files and DQAC status.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn ${data.semesterLocked ? "btn-primary" : "btn-copper"}" type="button" id="lockToggleBtn">
+                ${data.semesterLocked ? "Unlock semester" : "Lock semester for audit"}
+              </button>
+              <button class="btn" type="button" data-go="admins">Manage Admins &amp; HoDs</button>
+            </div>
+          </div>
+
+          ${data.semesterLocked ? `
+            <div class="notice">
+              <span><strong>Semester locked by Chairman.</strong> All course file records are read-only for inspection.</span>
+              <button class="btn btn-sm" type="button" id="unlockBtnInline">Unlock</button>
+            </div>
+          ` : ""}
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><span>Total Course Files</span><strong class="tabular">${total}</strong><small>7 ISLEC departments</small></div>
+            <div class="kpi-card"><span>College Readiness</span><strong class="copper tabular">${avg}%</strong><small>Across 46 standard items</small></div>
+            <div class="kpi-card"><span>Approved / Locked</span><strong class="green tabular">${approved}</strong><small>${waiting} waiting review</small></div>
+            <div class="kpi-card"><span>Need Correction</span><strong class="red tabular">${flagged}</strong><small>Flagged by HoD / DQAC</small></div>
+          </div>
+
+          <div class="panel" style="margin-bottom:16px;">
+            <div class="panel-head"><h2>Executive Leadership &amp; Access</h2><span class="badge b-copper">2 Super Admins · 7 HoDs</span></div>
+            <div class="panel-body">
+              <div class="leader-grid">
+                <div class="leader-card"><strong>Chairman (You)</strong><span>Super Admin 1 · Lock semesters, manage admins &amp; final college governance</span></div>
+                <div class="leader-card"><strong>Dr. Mohammed Abdul Bari</strong><span>Super Admin 2 · Dean Academics &amp; Professor (CSE), final academic approvals</span></div>
+                <div class="leader-card"><strong>7 Department HoDs + DQAC</strong><span>Admin scope per dept · Verify files, assign faculty &amp; record DQAC remarks</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-main">
+            <div class="panel">
+              <div class="panel-head">
+                <div><h2>Department Readiness</h2><p>Click any department to view its course files</p></div>
+                <button class="btn btn-sm" type="button" data-go="depts">All 7 depts</button>
+              </div>
+              <div class="panel-body">
+                ${data.departments.map((d) => {
+                  const st = deptStats(d.code);
+                  return `<div class="dept-bar-row" data-filter-dept="${d.code}">
+                    <div><strong class="code">${esc(d.code)}</strong><span class="sub">${esc(d.hod)}</span></div>
+                    <div class="prog-track"><div class="prog-fill ${st.pct>=90?"green":st.pct<70?"copper":""}" style="width:${st.pct}%"></div></div>
+                    <strong class="tabular" style="text-align:right;font-size:13px;">${st.pct}%</strong>
+                    <span class="dept-meta tabular" style="font-size:12px;color:var(--muted);text-align:right;">${st.approved}/${st.total} approved</span>
+                  </div>`;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><div><h2>Recent College Activity</h2><p>Live log of approvals, locks &amp; DQAC updates</p></div></div>
+              <div class="panel-body">
+                ${data.audit.slice(0, 6).map((a) => `
+                  <div class="audit-row">
+                    <div><strong>${esc(a.actor)}</strong> — ${esc(a.text)}</div>
+                    <span class="audit-time tabular">${esc(a.time)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderDepts() {
+        return `
+          <div class="page-head">
+            <div><h1>Departments (7)</h1><p>Click any department to filter its course files, HoD verification status, and DQAC remarks.</p></div>
+          </div>
+          <div class="grid-depts">
+            ${data.departments.map((d) => {
+              const st = deptStats(d.code);
+              return `<div class="dept-card ${st.pct<70?"warn":""}" data-filter-dept="${d.code}">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <h3>${esc(d.code)}</h3>
+                  <strong class="tabular" style="font-size:18px;color:${st.pct>=90?"var(--green)":st.pct<70?"var(--copper)":"var(--navy)"};">${st.pct}%</strong>
+                </div>
+                <div class="meta">${esc(d.name)}<br />HoD: <strong>${esc(d.hod)}</strong></div>
+                <div class="prog-track"><div class="prog-fill ${st.pct>=90?"green":st.pct<70?"copper":""}" style="width:${st.pct}%"></div></div>
+                <div style="font-size:12px;color:var(--muted);" class="tabular">${st.total} course files · ${st.approved} approved</div>
+              </div>`;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      function renderFiles() {
+        const list = data.files.filter((f) => {
+          const md = deptFilter === "ALL" || f.dept === deptFilter;
+          const ms = statusFilter === "ALL" || f.status === statusFilter;
+          const q = searchQ.trim().toLowerCase();
+          const mq = !q || f.code.toLowerCase().includes(q) || f.name.toLowerCase().includes(q) || f.faculty.toLowerCase().includes(q) || f.dept.toLowerCase().includes(q);
+          return md && ms && mq;
+        });
+        return `
+          <div class="page-head">
+            <div><h1>All Course Files</h1><p>Includes the 4 real IT course files from your folder (Automata Theory, Operating System, Cyber Security, Software Engineering).</p></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="toolbar">
+                <input class="input" id="fSearch" type="search" value="${esc(searchQ)}" placeholder="Search code, subject, faculty..." />
+                <select class="select" id="fDept">
+                  <option value="ALL">All departments</option>
+                  ${data.departments.map((d) => `<option value="${d.code}" ${deptFilter===d.code?"selected":""}>${d.code}</option>`).join("")}
+                </select>
+                <select class="select" id="fStatus">
+                  <option value="ALL">All statuses</option>
+                  ${["Dean Approved","Locked","HoD Verified","Submitted","In Progress","Correction Required"].map((s) => `<option value="${s}" ${statusFilter===s?"selected":""}>${s}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="desktop-tbl">
+              <table class="tbl">
+                <thead><tr><th>Course</th><th>Dept</th><th>Faculty &amp; Designation</th><th>Progress</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${list.length ? list.map((f) => {
+                    const pct = Math.round((f.done / f.total) * 100);
+                    return `<tr>
+                      <td><strong style="color:var(--navy);">${esc(f.code)} — ${esc(f.name)}</strong><div style="font-size:11.5px;color:var(--muted);">${esc(f.yearSem)} · ${esc(f.section)} · ${esc(f.ay)}</div></td>
+                      <td><strong>${esc(f.dept)}</strong></td>
+                      <td>${esc(f.faculty)}<div style="font-size:11.5px;color:var(--muted);">${esc(f.designation)}</div></td>
+                      <td style="min-width:140px;"><div style="display:flex;align-items:center;gap:8px;"><div class="prog-track" style="flex:1;"><div class="prog-fill ${pct>=95?"green":pct<70?"copper":""}" style="width:${pct}%"></div></div><strong class="tabular" style="font-size:12px;">${pct}%</strong></div></td>
+                      <td>${badge(f.status)}</td>
+                      <td><button class="btn btn-sm btn-primary" type="button" data-open-file="${f.id}">Inspect</button></td>
+                    </tr>`;
+                  }).join("") : `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">No files match these filters.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mobile-cards">
+              ${list.map((f) => {
+                const pct = Math.round((f.done / f.total) * 100);
+                return `<div class="m-card">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <div><strong style="color:var(--navy);font-size:14px;">${esc(f.code)} — ${esc(f.name)}</strong><div style="font-size:12px;color:var(--muted);">${esc(f.dept)} · ${esc(f.faculty)}</div></div>
+                    ${badge(f.status)}
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;"><div class="prog-track" style="flex:1;"><div class="prog-fill ${pct>=95?"green":pct<70?"copper":""}" style="width:${pct}%"></div></div><strong class="tabular" style="font-size:12px;">${f.done}/${f.total} (${pct}%)</strong></div>
+                  <button class="btn btn-sm btn-primary" type="button" data-open-file="${f.id}">Inspect &amp; Lock</button>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAdmins() {
+        return `
+          <div class="page-head">
+            <div><h1>Admins &amp; HoDs</h1><p>2 Super Admins (Chairman &amp; Dean Academics) plus 7 Department HoDs and DQAC reviewers.</p></div>
+            <button class="btn btn-primary" type="button" id="openAddAdmin">+ Add Admin / HoD</button>
+          </div>
+          <div class="panel">
+            <div class="desktop-tbl">
+              <table class="tbl">
+                <thead><tr><th>Name</th><th>Role</th><th>Tier</th><th>Department</th><th>Email</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${data.leaders.map((l) => `<tr>
+                    <td><strong style="color:var(--navy);">${esc(l.name)}</strong></td>
+                    <td>${esc(l.role)}</td>
+                    <td><span class="badge ${l.tier.includes("Super")?"b-copper":"b-blue"}">${esc(l.tier)}</span></td>
+                    <td>${esc(l.dept)}</td>
+                    <td style="color:var(--muted);">${esc(l.email)}</td>
+                    <td><button class="btn btn-sm" type="button" data-toggle-leader="${l.id}">${esc(l.status)}</button></td>
+                  </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+            <div class="mobile-cards">
+              ${data.leaders.map((l) => `<div class="m-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong style="color:var(--navy);">${esc(l.name)}</strong>
+                  <span class="badge ${l.tier.includes("Super")?"b-copper":"b-blue"}">${esc(l.tier)}</span>
+                </div>
+                <div style="font-size:12px;color:var(--muted);">${esc(l.role)} · ${esc(l.dept)}<br />${esc(l.email)}</div>
+                <button class="btn btn-sm" type="button" data-toggle-leader="${l.id}">Status: ${esc(l.status)} (tap to toggle)</button>
+              </div>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderControls() {
+        return `
+          <div class="page-head">
+            <div><h1>Semester Controls &amp; Institute Master</h1><p>Chairman governance switches, official Vision &amp; Mission (from ISLEC Course Files), and full activity log.</p></div>
+          </div>
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head"><h2>Semester Lock Control</h2></div>
+              <div class="panel-body" style="display:flex;flex-direction:column;gap:12px;">
+                <p style="margin:0;font-size:13px;color:var(--ink-2);">Current Term: <strong>${esc(data.academicYear)}</strong><br />Status: <strong>${data.semesterLocked ? "Locked (Read-only for inspection)" : "Open (Faculty & HoDs active)"}</strong></p>
+                <button class="btn ${data.semesterLocked?"btn-primary":"btn-copper"}" type="button" id="lockToggleBtn" style="align-self:flex-start;">
+                  ${data.semesterLocked ? "Unlock semester" : "Lock semester for NBA / NAAC audit"}
+                </button>
+                <div style="font-size:12px;color:var(--muted);border-top:1px solid #eef0f6;padding-top:10px;">
+                  <strong>Numbering standardization:</strong> Confirmed from IT template — #39 (Remedial) was shifted to #40 in the March 2026 PDF. Standardized to 46 clean items.
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h2>Institute Vision &amp; Mission (#4)</h2><span class="badge b-green">Official Text</span></div>
+              <div class="panel-body" style="font-size:12.5px;color:var(--ink-2);line-height:1.55;">
+                <strong style="color:var(--navy);">Vision:</strong> ${esc(INSTITUTE_VISION)}
+                <div style="margin-top:10px;"><strong style="color:var(--navy);">Mission:</strong>
+                  <ul style="margin:6px 0 0;padding-left:18px;">
+                    ${INSTITUTE_MISSION.map((m) => `<li style="margin-bottom:4px;">${esc(m)}</li>`).join("")}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px;">
+            <div class="panel-head"><h2>Activity Audit Log</h2></div>
+            <div class="panel-body">
+              ${data.audit.map((a) => `<div class="audit-row"><div><strong>${esc(a.actor)}</strong> — ${esc(a.text)}</div><span class="audit-time tabular">${esc(a.time)}</span></div>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      function render() {
+        renderChrome();
+        const el = document.getElementById("mainContent");
+        if (view === "overview") el.innerHTML = renderOverview();
+        else if (view === "depts") el.innerHTML = renderDepts();
+        else if (view === "files") el.innerHTML = renderFiles();
+        else if (view === "admins") el.innerHTML = renderAdmins();
+        else if (view === "controls") el.innerHTML = renderControls();
+
+        el.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.go; render(); }));
+        el.querySelectorAll("[data-filter-dept]").forEach((r) => r.addEventListener("click", () => {
+          deptFilter = r.dataset.filterDept;
+          view = "files";
+          render();
+        }));
+        el.querySelectorAll("[data-open-file]").forEach((b) => b.addEventListener("click", () => openDrawer(b.dataset.openFile)));
+
+        [document.getElementById("lockToggleBtn"), document.getElementById("unlockBtnInline")].filter(Boolean).forEach((b) => {
+          b.addEventListener("click", () => {
+            data.semesterLocked = !data.semesterLocked;
+            log(data.semesterLocked ? `Locked ${data.academicYear} for NBA/NAAC audit.` : `Unlocked ${data.academicYear}.`);
+            toast(data.semesterLocked ? "Semester locked" : "Semester unlocked");
+            render();
+          });
+        });
+
+        const s = document.getElementById("fSearch");
+        if (s) s.addEventListener("input", (e) => { searchQ = e.target.value; render(); const a = document.getElementById("fSearch"); if (a) { a.focus(); a.setSelectionRange(searchQ.length, searchQ.length); } });
+        const d = document.getElementById("fDept");
+        if (d) d.addEventListener("change", (e) => { deptFilter = e.target.value; render(); });
+        const st = document.getElementById("fStatus");
+        if (st) st.addEventListener("change", (e) => { statusFilter = e.target.value; render(); });
+
+        const openAdm = document.getElementById("openAddAdmin");
+        if (openAdm) openAdm.addEventListener("click", () => document.getElementById("addAdminModal").classList.add("open"));
+
+        el.querySelectorAll("[data-toggle-leader]").forEach((b) => b.addEventListener("click", () => {
+          const l = data.leaders.find((x) => x.id === b.dataset.toggleLeader);
+          if (!l || l.id === "l1") { toast("Chairman account cannot be suspended"); return; }
+          l.status = l.status === "Active" ? "Suspended" : "Active";
+          log(`Set ${l.name} (${l.role}) status to ${l.status}.`);
+          toast(`${l.name}: ${l.status}`);
+          render();
+        }));
+      }
+
+      // Exact March 2026 ISLEC PDF Table of Contents (verbatim numbering: 1-26 page 1, 27-38 & 40-47 page 2)
+      const PDF_PAGE_1 = [
+        [1,"Cover Page"],[2,"Certificate"],[3,"Table of Contents"],
+        [4,"Vision and Mission of the Institute"],[5,"Vision and Mission of the Program (Department)"],
+        [6,"Program Educational Objectives (PEOs)"],[7,"Program Specific Outcomes (PSOs)"],
+        [8,"Program Outcomes (POs)"],[9,"Course Syllabus"],[10,"Course Outcomes (COs)"],
+        [11,"Course Outcomes Mapping with POs and PSOs"],[12,"Justification for CO-PO and CO-PSO mapping"],
+        [13,"Class roll list"],[14,"Academic Calendar / Almanac"],
+        [15,"Class time table and Individual time table"],[16,"Course delivery program"],
+        [17,"Detailed Lesson Plan"],[18,"List of Gaps Identified (if Any)"],
+        [19,"Mode of delivering the Identified gaps (if Any)"],[20,"Topic Beyond Syllabus Identified (if Any)"],
+        [21,"Mode of delivering the Topics beyond syllabus (if Any)"],[22,"Daily log of topics covered"],
+        [23,"Complete Lecture Notes/ Handouts - Unit wise"],[24,"Website related to the course"],
+        [25,"Faculty Blogs"],[26,"Youtube channel related to the course"]
+      ];
+      const PDF_PAGE_2 = [
+        [27,"Unit wise quiz, short and long answer question bank"],
+        [28,"Activity for part A (Quizzes,class room participation/quality circle etc..)"],
+        [29,"Quality Circle with related proof"],[30,"Social Media (Google Form ) with related proof"],
+        [31,"Activity for part B (Assignment/Tutorial Questions etc..)"],[32,"Assignment Questions"],
+        [33,"Tutorial classes -Proof"],[34,"Part C- Internal (CIE) Question Papers"],
+        [35,"Samples (Best, Average, Worst) of both CIE-I, and CIE-II Exams"],
+        [36,"University Previous year Question Papers"],[37,"List of weak and advanced learners"],
+        [38,"Action plan for both weak and advanced learners"],
+        [40,"Activities for weak learners, remedial classes, etc.. with proper documentation"],
+        [41,"Activities for advanced learners, filed work, projects, NPTEL Courses etc..with proper documentation"],
+        [42,"Attendance register"],[43,"Course end survey form, analysis and sample filled forms"],
+        [44,"Course Attainment – EXCEL Sheet"],[45,"Course attainments sheets for CO, PO"],
+        [46,"Result Analysis"],[47,"Action Plan to improve CO attainment next time"]
+      ];
+
+      let dwTab = "format"; // "format" | "summary"
+
+      function getLogoSrc() {
+        const img = document.querySelector(".top-logo") || document.querySelector(".login-logo img");
+        return img ? img.src : "";
+      }
+
+      function statusForSno(f, sno, idx) {
+        if (f.code === "CS401" && (sno === 35 || sno === 44)) return ["Flagged", "#b42318"];
+        if (f.code === "PC502IT" && sno === 44) return ["Flagged", "#b42318"];
+        return idx < f.done ? ["Completed", "#147a4b"] : ["Pending", "#666e89"];
+      }
+
+      function buildOfficialFormatHtml(f, includePrintBtns = false) {
+        const logo = getLogoSrc();
+        const hdr = `
+          <div class="cf-hdr">
+            <img src="${logo}" alt="ISL Engineering College" />
+            <div class="cf-addr">
+              Approved By AICTE, Affiliated to Osmania University<br />
+              Chandrayangutta, Bandlaguda, Hyderabad - 500005, Telangana State.<br />
+              Email: info@islec.edu.in | Tel: 040-29880083 / 29880084
+            </div>
+          </div>`;
+        const foot = `<div class="cf-foot"><span>ISLEC</span><span>COURSE FILE FORMAT</span><span>March 2026</span></div>`;
+        const renderRows = (arr, offset) => arr.map(([s, t], i) => {
+          const [lbl, col] = statusForSno(f, s, offset + i);
+          return `<tr><td class="sno">${s}</td><td>${esc(t)}</td><td class="st" style="color:${col};">${lbl}</td></tr>`;
+        }).join("");
+
+        return `
+          <div class="cf-print-zone" id="cfPrintZone">
+            <div class="cf-paper">
+              ${hdr}
+              <div style="text-align:left;"><div class="cf-dept">DEPARTMENT OF ${esc(f.dept.toUpperCase())}</div></div>
+              <div class="cf-title">COURSE FILE</div>
+              <table class="cf-meta">
+                <tr><td>Course Name</td><td>${esc(f.name)}</td></tr>
+                <tr><td>Course Code</td><td>${esc(f.code)}</td></tr>
+                <tr><td>Academic Year, Semester</td><td>${esc(f.ay)}, ${esc(f.yearSem)}</td></tr>
+                <tr><td>Department, Year, Section</td><td>${esc(f.dept)}, ${esc(f.yearSem)}, ${esc(f.section)}</td></tr>
+                <tr><td>Name of Faculty</td><td>${esc(f.faculty)} (${esc(f.designation)})</td></tr>
+              </table>
+              <table class="cf-toc">
+                <thead><tr><th style="width:52px;">S. No.</th><th>Table of Contents</th><th style="width:96px;">Status</th></tr></thead>
+                <tbody>${renderRows(PDF_PAGE_1, 0)}</tbody>
+              </table>
+              ${foot}
+            </div>
+            <div class="cf-paper">
+              ${hdr}
+              <table class="cf-toc">
+                <thead><tr><th style="width:52px;">S. No.</th><th>Table of Contents</th><th style="width:96px;">Status</th></tr></thead>
+                <tbody>${renderRows(PDF_PAGE_2, PDF_PAGE_1.length)}</tbody>
+              </table>
+              <div style="margin-top:34px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;text-align:center;font-family:var(--font);font-size:11.5px;font-weight:700;color:#111a5a;">
+                <div style="border-top:1px solid #222;padding-top:6px;">Faculty Signature<br /><span style="font-weight:400;font-size:10.5px;color:#444;">${esc(f.faculty)}</span></div>
+                <div style="border-top:1px solid #222;padding-top:6px;">Head of Department<br /><span style="font-weight:400;font-size:10.5px;color:#444;">Dept. of ${esc(f.dept)}</span></div>
+                <div style="border-top:1px solid #222;padding-top:6px;">Dean Academics<br /><span style="font-weight:400;font-size:10.5px;color:#444;">Dr. Mohammed Abdul Bari</span></div>
+              </div>
+              ${foot}
+            </div>
+          </div>
+        `;
+      }
+
+      function downloadCourseFileHtml(f) {
+        const body = buildOfficialFormatHtml(f);
+        const doc = `<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(f.code)} — ISLEC Course File Format</title>
+<style>
+  body { margin:0; padding:20px; background:#f0f2f7; font-family:Georgia,"Times New Roman",serif; color:#111; }
+  .bar { max-width:790px; margin:0 auto 14px; display:flex; justify-content:flex-end; gap:8px; font-family:system-ui,sans-serif; }
+  .btn { padding:8px 15px; border-radius:7px; border:1px solid #111a5a; background:#111a5a; color:#fff; font-weight:700; cursor:pointer; }
+  .cf-print-zone { max-width:790px; margin:0 auto; }
+  .cf-paper { background:#fff; border:1px solid #ccc; padding:28px 34px 20px; margin-bottom:20px; box-shadow:0 6px 22px rgba(0,0,0,0.08); }
+  .cf-hdr { text-align:center; padding-bottom:10px; margin-bottom:10px; }
+  .cf-hdr img { max-height:76px; max-width:100%; object-fit:contain; display:block; margin:0 auto; }
+  .cf-addr { font-size:10.5px; line-height:1.35; margin-top:4px; }
+  .cf-dept { font-size:13.5px; font-weight:700; border-bottom:1px dashed #333; display:inline-block; margin:6px 0 8px; }
+  .cf-title { text-align:center; color:#1e73be; font-size:20px; font-weight:700; margin:6px 0 14px; }
+  .cf-meta { width:82%; margin:0 auto 18px; border-collapse:collapse; }
+  .cf-meta td { border:1px solid #111; padding:6px 10px; font-size:12.5px; }
+  .cf-meta td:first-child { width:42%; font-weight:700; }
+  .cf-toc { width:100%; border-collapse:collapse; }
+  .cf-toc th { background:#8cc63f; color:#111; border:1px solid #111; padding:6px 9px; font-size:12.5px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .cf-toc td { border:1px solid #111; padding:4px 8px; font-size:11.8px; }
+  .cf-toc td.sno { width:52px; text-align:center; }
+  .cf-toc td.st { width:96px; text-align:center; font-family:system-ui,sans-serif; font-size:10.5px; font-weight:700; }
+  .cf-foot { margin-top:16px; display:flex; justify-content:space-between; font-size:10.5px; }
+  @media print { @page { size:A4 portrait; margin:10mm 12mm; } body { background:#fff; padding:0; } .bar { display:none; } .cf-paper { border:0; box-shadow:none; padding:0; page-break-after:always; margin:0; } .cf-paper:last-child { page-break-after:auto; } }
+</style></head>
+<body>
+  <div class="bar"><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+  ${body}
+</body></html>`;
+        const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `ISLEC_${f.code.replace(/\s+/g, "_")}_Course_File.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast(`Downloaded ${f.code} Course File`);
+      }
+
+      function openDrawer(id) {
+        activeFileId = id;
+        const f = data.files.find((x) => x.id === id);
+        if (!f) return;
+        const pct = Math.round((f.done / f.total) * 100);
+        document.getElementById("dwTitle").textContent = `${f.code} — ${f.name}`;
+        document.getElementById("dwSub").textContent = `${f.dept} · ${f.yearSem} · ${f.faculty} (${f.designation}) · ${pct}% complete`;
+
+        const controls = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm ${dwTab==="format"?"btn-primary":""}" type="button" id="dwTabFormat">Exact Course File Format</button>
+              <button class="btn btn-sm ${dwTab==="summary"?"btn-primary":""}" type="button" id="dwTabSummary">DQAC &amp; Vision</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm" type="button" id="dwPrintBtn">Print / Save PDF</button>
+              <button class="btn btn-sm btn-primary" type="button" id="dwDownloadBtn">Download File</button>
+            </div>
+          </div>
+        `;
+
+        const bodyHtml = dwTab === "format"
+          ? buildOfficialFormatHtml(f)
+          : `
+            <table class="cover-kv">
+              <tr><td>Faculty Name</td><td>${esc(f.faculty)}</td></tr>
+              <tr><td>Designation</td><td>${esc(f.designation)}</td></tr>
+              <tr><td>Subject &amp; Code</td><td>${esc(f.name)} (${esc(f.code)})</td></tr>
+              <tr><td>Year / Semester</td><td>${esc(f.yearSem)}</td></tr>
+              <tr><td>Department / Section</td><td>${esc(f.dept)} — ${esc(f.section)}</td></tr>
+              <tr><td>Academic Year</td><td>${esc(f.ay)}</td></tr>
+              <tr><td>DQAC Remark</td><td>${esc(f.dqac)}</td></tr>
+              <tr><td>Source File</td><td>${esc(f.source)}</td></tr>
+            </table>
+            <div class="panel">
+              <div class="panel-head"><h2>#4 · Official Institute Vision &amp; Mission</h2><span class="badge b-green">Verbatim</span></div>
+              <div class="panel-body" style="font-size:12.5px;color:var(--ink-2);line-height:1.55;">
+                <strong>Vision:</strong> ${esc(INSTITUTE_VISION)}
+                <ul style="margin:8px 0 0;padding-left:18px;">${INSTITUTE_MISSION.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
+              </div>
+            </div>`;
+
+        document.getElementById("dwBody").innerHTML = controls + bodyHtml;
+        document.getElementById("dwFoot").innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;">${badge(f.status)}<span style="font-size:12px;color:var(--muted);">ISLEC March 2026 Format</span></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn ${f.status==="Locked"?"btn-primary":"btn-copper"}" type="button" id="dwLockBtn">
+              ${f.status === "Locked" ? "Unlock file" : "Lock final file"}
+            </button>
+          </div>
+        `;
+
+        document.getElementById("dwTabFormat").addEventListener("click", () => { dwTab = "format"; openDrawer(id); });
+        document.getElementById("dwTabSummary").addEventListener("click", () => { dwTab = "summary"; openDrawer(id); });
+        document.getElementById("dwPrintBtn").addEventListener("click", () => { dwTab = "format"; openDrawer(id); setTimeout(() => window.print(), 80); });
+        document.getElementById("dwDownloadBtn").addEventListener("click", () => downloadCourseFileHtml(f));
+        document.getElementById("dwLockBtn").addEventListener("click", () => {
+          f.status = f.status === "Locked" ? "Dean Approved" : "Locked";
+          log(`${f.status === "Locked" ? "Locked" : "Unlocked"} ${f.code} (${f.name}).`);
+          toast(`${f.code} ${f.status}`);
+          openDrawer(id);
+          render();
+        });
+        document.getElementById("fileDrawer").classList.add("open");
+      }
+
+      function showApp() {
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appShell").classList.add("open");
+        render();
+      }
+      function showLogin() {
+        localStorage.removeItem(SESSION_KEY);
+        document.getElementById("appShell").classList.remove("open");
+        document.getElementById("loginErr").classList.remove("show");
+        document.getElementById("loginForm").reset();
+        document.getElementById("loginScreen").classList.remove("hidden");
+        document.getElementById("loginId").focus();
+      }
+
+      document.getElementById("pwToggle").addEventListener("click", () => {
+        const i = document.getElementById("loginPw");
+        const b = document.getElementById("pwToggle");
+        const show = i.type === "password";
+        i.type = show ? "text" : "password";
+        b.textContent = show ? "Hide" : "Show";
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("loginId").value.trim().toLowerCase();
+        const pw = document.getElementById("loginPw").value;
+        if (!CHAIRMAN_IDS.includes(id) || pw !== CHAIRMAN_PW) {
+          document.getElementById("loginErr").classList.add("show");
+          return;
+        }
+        document.getElementById("loginErr").classList.remove("show");
+        localStorage.setItem(SESSION_KEY, "1");
+        showApp();
+      });
+
+      document.getElementById("signOutBtn").addEventListener("click", () => { localStorage.removeItem("islec_portal_session"); window.location.href = "index.html"; });
+      document.getElementById("menuBtn").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.add("open");
+        document.getElementById("sideBackdrop").classList.add("open");
+      });
+      document.getElementById("sideCloseBtn").addEventListener("click", closeMenu);
+      document.getElementById("sideBackdrop").addEventListener("click", closeMenu);
+      document.querySelectorAll("[data-bnav]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.bnav; render(); }));
+
+      document.getElementById("dwCloseBtn").addEventListener("click", () => document.getElementById("fileDrawer").classList.remove("open"));
+      document.getElementById("fileDrawer").addEventListener("click", (e) => { if (e.target.id === "fileDrawer") e.target.classList.remove("open"); });
+
+      const closeAdm = () => document.getElementById("addAdminModal").classList.remove("open");
+      document.getElementById("closeAdminModal").addEventListener("click", closeAdm);
+      document.getElementById("cancelAdminModal").addEventListener("click", closeAdm);
+      document.getElementById("saveAdminBtn").addEventListener("click", () => {
+        const name = document.getElementById("admName").value.trim();
+        const email = document.getElementById("admEmail").value.trim();
+        const role = document.getElementById("admRole").value;
+        const dept = document.getElementById("admDept").value;
+        if (!name || !email) { toast("Enter name and email"); return; }
+        data.leaders.push({ id: "l_" + Date.now(), name, role, tier: role === "HoD" ? "Dept Admin" : "DQAC Reviewer", dept, email, status: "Active" });
+        log(`Added ${role} account: ${name} (${dept}).`);
+        toast(`Added ${name}`);
+        closeAdm();
+        render();
+      });
+
+      const _sess = JSON.parse(localStorage.getItem("islec_portal_session") || "null");
+      if (!_sess || _sess.role !== "chairman") { window.location.replace("index.html"); return; }
+      showApp();
+    })();
+  </script>
+</body>
+</html>

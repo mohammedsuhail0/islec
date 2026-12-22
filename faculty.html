@@ -1,0 +1,1970 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ISLEC Faculty Portal — Course File ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
+  <style>
+    :root {
+      --navy: #111a5a;
+      --navy-hover: #1d297a;
+      --copper: #c95e24;
+      --copper-soft: #fdf2eb;
+      --copper-border: #f0cbb4;
+      --canvas: #f4f5f9;
+      --surface: #ffffff;
+      --alt: #f8f9fc;
+      --border: #dfe3ee;
+      --border-strong: #c7cde0;
+      --ink: #161a2d;
+      --ink-2: #434a63;
+      --muted: #666e89;
+      --green: #147a4b;
+      --green-bg: #eaf6f0;
+      --blue: #1d4fbe;
+      --blue-bg: #edf3fe;
+      --amber: #b2620a;
+      --amber-bg: #fef5e7;
+      --red: #b42318;
+      --red-bg: #fef0ee;
+      --sidebar-w: 256px;
+      --radius: 10px;
+      --radius-sm: 7px;
+      --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      font-family: var(--font); background: var(--canvas); color: var(--ink);
+      font-size: 14px; line-height: 1.48; overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .brand-stripe {
+      position: fixed; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--copper) 0%, var(--copper) 38%, var(--navy) 38%, var(--navy) 100%);
+      z-index: 95;
+    }
+
+    /* ---------- MINIMAL LOGIN ---------- */
+    .login-screen {
+      min-height: 100vh; min-height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px 18px; background: var(--canvas);
+    }
+    .login-screen.hidden { display: none; }
+    .login-card {
+      width: min(400px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--copper);
+      border-radius: 12px;
+      padding: 34px 28px 28px;
+      box-shadow: 0 14px 40px rgba(17, 26, 90, 0.09);
+    }
+    .login-logo { display: flex; justify-content: center; margin-bottom: 22px; }
+    .login-logo img { max-height: 62px; max-width: 100%; object-fit: contain; }
+    .login-card h1 { margin: 0 0 20px; font-size: 21px; font-weight: 800; color: var(--navy); text-align: center; letter-spacing: -0.02em; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%; min-height: 42px;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      padding: 9px 11px; background: #fff; font-size: 14px;
+    }
+    .field textarea { min-height: 98px; resize: vertical; }
+    .field input:focus, .field textarea:focus { border-color: var(--copper); }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 58px; }
+    .pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 700; padding: 6px; }
+    .login-err { display: none; margin: 0 0 12px; padding: 9px 11px; border-radius: 7px; background: var(--red-bg); color: var(--red); font-size: 12.5px; font-weight: 600; }
+    .login-err.show { display: block; }
+
+    /* ---------- BUTTONS ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 38px; padding: 8px 14px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+      background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap;
+    }
+    .btn:hover { background: var(--alt); }
+    .btn-primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-hover); }
+    .btn-copper { background: var(--copper); border-color: var(--copper); color: #fff; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-danger { color: var(--red); border-color: #f0c2be; }
+    .btn-sm { min-height: 32px; padding: 5px 10px; font-size: 12px; }
+
+    /* ---------- SHELL ---------- */
+    .app-shell { display: none; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; padding-top: 3px; }
+    .app-shell.open { display: grid; }
+
+    .sidebar {
+      background: var(--navy); color: #e6ebfa;
+      display: flex; flex-direction: column;
+      position: sticky; top: 3px; height: calc(100dvh - 3px);
+      overflow-y: auto; padding: 16px 12px 14px; z-index: 70;
+    }
+    .side-backdrop { display: none; position: fixed; inset: 0; background: rgba(11,17,61,0.48); z-index: 65; }
+    .side-backdrop.open { display: block; }
+    .side-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 14px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 12px; }
+    .side-brand { display: flex; align-items: center; gap: 10px; }
+    .side-mark { width: 34px; height: 34px; border-radius: 7px; background: #fff; display: grid; place-items: center; flex-shrink: 0; }
+    .side-brand strong { display: block; color: #fff; font-size: 13.5px; font-weight: 800; line-height: 1.15; }
+    .side-brand span { display: block; color: #aeb8e0; font-size: 11px; }
+    .side-close { display: none; border: 1px solid rgba(255,255,255,0.22); background: transparent; color: #fff; border-radius: 6px; width: 32px; height: 32px; align-items: center; justify-content: center; }
+
+    .fac-chip { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 10px 11px; margin-bottom: 14px; }
+    .fac-chip strong { display: block; font-size: 13px; color: #fff; }
+    .fac-chip span { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 11px; color: #a7f3d0; font-weight: 600; }
+    .fac-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
+
+    .nav-label { padding: 8px 10px 5px; font-size: 11px; font-weight: 600; color: #939dcb; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; margin-bottom: 2px; border: 0; border-radius: 7px;
+      background: transparent; color: #d6dcf5; font-size: 13px; font-weight: 600; text-align: left;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.09); color: #fff; }
+    .nav-btn.active { background: #fff; color: var(--navy); font-weight: 700; box-shadow: inset 3px 0 0 var(--copper); }
+    .nav-left { display: flex; align-items: center; gap: 9px; }
+    .nav-left svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .nav-cnt { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: rgba(201,94,36,0.3); color: #ffd9c2; }
+    .nav-btn.active .nav-cnt { background: var(--copper-soft); color: var(--copper); }
+
+    .side-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); display: flex; flex-direction: column; gap: 8px; font-size: 11px; color: #9ea8d4; }
+    .side-ghost-btn { width: 100%; background: transparent; border: 1px solid rgba(255,255,255,0.24); color: #fff; padding: 7px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .side-ghost-btn:hover { background: rgba(255,255,255,0.1); }
+
+    /* Main Column */
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      position: sticky; top: 3px; z-index: 40; min-height: 68px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .top-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .menu-btn { display: none; width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--navy); align-items: center; justify-content: center; flex-shrink: 0; }
+    .top-logo { height: 44px; width: auto; max-width: 185px; object-fit: contain; display: block; flex-shrink: 0; }
+    .top-div { width: 1px; height: 32px; background: var(--border); flex-shrink: 0; }
+    .top-title strong { display: block; font-size: 14px; color: var(--navy); font-weight: 700; white-space: nowrap; }
+    .top-title span { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+    .user-chip { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 1px solid var(--border); border-radius: 99px; background: #fff; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--green); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; }
+    .user-meta { line-height: 1.2; }
+    .user-meta strong { display: block; font-size: 12.5px; }
+    .user-meta span { display: block; font-size: 11px; color: var(--muted); }
+
+    .content { width: 100%; max-width: 1580px; margin: 0 auto; padding: 22px 26px 40px; flex: 1; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+    .page-head h1 { margin: 0; font-size: clamp(20px, 2vw, 24px); font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+    .page-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); max-width: 72ch; }
+    .head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Cards & Panels */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 18px; }
+    .kpi-card span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi-card strong { display: block; font-size: 26px; font-weight: 800; color: var(--navy); margin-top: 3px; }
+    .kpi-card strong.copper { color: var(--copper); }
+    .kpi-card strong.green { color: var(--green); }
+    .kpi-card strong.red { color: var(--red); }
+
+    .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    .course-card {
+      background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--navy);
+      border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .course-card.flag { border-left-color: var(--red); }
+    .course-card.done { border-left-color: var(--green); }
+    .course-card h3 { margin: 0; font-size: 16px; color: var(--navy); font-weight: 800; }
+    .course-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .prog-track { height: 8px; border-radius: 99px; background: #e8ecf4; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 99px; background: var(--navy); }
+    .prog-fill.green { background: var(--green); }
+    .prog-fill.copper { background: var(--copper); }
+
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .panel + .panel { margin-top: 16px; }
+    .panel-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .panel-head h2 { margin: 0; font-size: 15px; color: var(--navy); font-weight: 700; }
+    .panel-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .panel-body { padding: 16px 18px; }
+
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .b-green { background: var(--green-bg); color: var(--green); }
+    .b-blue { background: var(--blue-bg); color: var(--blue); }
+    .b-copper { background: var(--copper-soft); color: var(--copper); }
+    .b-amber { background: var(--amber-bg); color: var(--amber); }
+    .b-red { background: var(--red-bg); color: var(--red); }
+    .b-navy { background: #eef1fa; color: var(--navy); }
+
+    .alert-box { padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; border: 1px solid var(--border); background: var(--blue-bg); color: var(--blue); }
+    .alert-box.red { background: var(--red-bg); border-color: #f0c2be; color: var(--red); }
+    .alert-box.copper { background: var(--copper-soft); border-color: var(--copper-border); color: #7c3511; }
+    .alert-box.green { background: var(--green-bg); border-color: #bfe4d1; color: var(--green); }
+
+    /* Two-panel Workspace */
+    .ws-mtabs { display: none; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 4px; }
+    .ws-mtab { border: 0; background: transparent; padding: 9px; border-radius: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .ws-mtab.active { background: var(--navy); color: #fff; }
+    .ws-grid { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .mod-list { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); max-height: calc(100dvh - 210px); overflow-y: auto; }
+    .mod-head { padding: 9px 13px; background: var(--alt); border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 700; color: var(--navy); display: flex; justify-content: space-between; position: sticky; top: 0; z-index: 2; }
+    .comp-btn {
+      width: 100%; border: 0; border-bottom: 1px solid #eef0f6; background: #fff;
+      padding: 9px 12px; display: flex; align-items: center; gap: 9px; text-align: left; font-size: 12.5px;
+    }
+    .comp-btn:hover { background: var(--alt); }
+    .comp-btn.active { background: #eef1fa; color: var(--navy); font-weight: 700; box-shadow: inset 3px 0 0 var(--copper); }
+    .sno-box { min-width: 26px; height: 22px; border-radius: 5px; background: #eef1fa; color: var(--navy); font-size: 11px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
+    .sno-box.done { background: var(--green-bg); color: var(--green); }
+    .sno-box.flag { background: var(--red-bg); color: var(--red); }
+    .sno-box.na { background: var(--copper-soft); color: var(--copper); }
+
+    .upload-zone {
+      border: 2px dashed var(--copper-border); border-radius: 10px; background: var(--copper-soft);
+      padding: 18px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .upload-zone.drag { background: #fae4d4; border-color: var(--copper); }
+    .upload-zone.has-file { border-style: solid; border-color: #bfe4d1; background: var(--green-bg); }
+    .upload-meta { display: flex; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }
+    .upload-icon {
+      width: 40px; height: 40px; border-radius: 9px; background: #fff; color: var(--copper);
+      border: 1px solid var(--copper-border); display: grid; place-items: center; flex-shrink: 0;
+    }
+    .upload-zone.has-file .upload-icon { color: var(--green); border-color: #bfe4d1; }
+    .upload-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .branch-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .branch-tab {
+      border: 1px solid var(--border-strong); background: #fff; color: var(--ink-2);
+      padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    }
+    .branch-tab.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .hint-box { font-size: 12.5px; color: var(--ink-2); background: var(--alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .guide-card { background: var(--alt); border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; font-size: 12.5px; }
+    .guide-card strong { display: block; color: var(--navy); margin-bottom: 3px; }
+
+    /* Version History, Structured Editors & Modals */
+    .ver-list { margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fff; }
+    .ver-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #eef0f6; font-size: 12px; flex-wrap: wrap; }
+    .ver-row:last-child { border-bottom: 0; }
+    .ver-info { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; flex-wrap: wrap; }
+    .ver-tag { font-weight: 800; color: var(--navy); background: #eef1fa; padding: 2px 6px; border-radius: 5px; font-size: 11px; }
+    .tbl-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; }
+    .tbl-edit { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 560px; }
+    .tbl-edit th { background: var(--alt); color: var(--navy); font-weight: 700; text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .tbl-edit td { padding: 5px 6px; border-bottom: 1px solid #eef0f6; vertical-align: middle; }
+    .tbl-edit tr:last-child td { border-bottom: 0; }
+    .tbl-edit input, .tbl-edit select { width: 100%; min-height: 30px; padding: 4px 7px; border: 1px solid var(--border-strong); border-radius: 5px; font-size: 12px; background: #fff; }
+    .copo-btn { width: 32px; height: 28px; border: 1px solid var(--border-strong); border-radius: 5px; background: #fff; font-weight: 700; font-size: 11.5px; color: var(--muted); }
+    .copo-btn.v1 { background: #edf3fe; color: #1d4fbe; border-color: #bfd3fb; }
+    .copo-btn.v2 { background: #fef5e7; color: #b2620a; border-color: #f3d4a2; }
+    .copo-btn.v3 { background: #eaf6f0; color: #147a4b; border-color: #bfe4d1; }
+    .log-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; max-height: 220px; overflow-y: auto; }
+    .log-item { display: flex; justify-content: space-between; gap: 10px; padding: 6px 9px; border-radius: 6px; background: var(--alt); border: 1px solid #eef0f6; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(11,17,61,0.56); z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { width: min(860px, 100%); max-height: 90dvh; background: #fff; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 64px rgba(11,17,61,0.28); }
+    .modal-box.sm { width: min(500px, 100%); }
+    .modal-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .modal-head h3 { margin: 0; font-size: 15px; color: var(--navy); }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .preview-frame { width: 100%; height: 64dvh; border: 1px solid var(--border); border-radius: 8px; background: #f8f9fc; }
+    .preview-img { max-width: 100%; max-height: 64dvh; display: block; margin: 0 auto; border-radius: 8px; border: 1px solid var(--border); }
+    .preview-pre { background: var(--alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px; max-height: 60dvh; overflow: auto; font-size: 12px; white-space: pre-wrap; margin: 0; }
+    .form-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .form-grid2 { grid-template-columns: 1fr; } }
+
+    /* Official Printable 2-page ISLEC Format */
+    .cf-print-zone { max-width: 820px; margin: 0 auto; }
+    .cf-paper {
+      background: #fff; border: 1px solid #cbd2e0; border-radius: 4px;
+      padding: 26px 32px 20px; color: #111; font-family: Georgia, "Times New Roman", serif;
+      box-shadow: 0 4px 18px rgba(17,26,90,0.08);
+    }
+    .cf-paper + .cf-paper { margin-top: 18px; }
+    .cf-hdr { text-align: center; padding-bottom: 10px; margin-bottom: 10px; }
+    .cf-hdr img { max-height: 76px; max-width: 100%; object-fit: contain; display: block; margin: 0 auto; }
+    .cf-addr { font-size: 10.5px; line-height: 1.35; margin-top: 4px; }
+    .cf-dept { font-size: 13.5px; font-weight: 700; border-bottom: 1px dashed #333; display: inline-block; margin: 6px 0 8px; }
+    .cf-title { text-align: center; color: #1e73be; font-size: 20px; font-weight: 700; margin: 6px 0 14px; letter-spacing: 0.03em; }
+    .cf-meta { width: 82%; margin: 0 auto 18px; border-collapse: collapse; }
+    .cf-meta td { border: 1px solid #111; padding: 6px 10px; font-size: 12.5px; }
+    .cf-meta td:first-child { width: 42%; font-weight: 700; }
+    .cf-toc { width: 100%; border-collapse: collapse; }
+    .cf-toc th { background: #8cc63f; color: #111; border: 1px solid #111; padding: 6px 9px; font-size: 12.5px; text-align: left; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .cf-toc td { border: 1px solid #111; padding: 4px 8px; font-size: 11.8px; line-height: 1.28; }
+    .cf-toc td.sno { width: 52px; text-align: center; }
+    .cf-toc td.st { width: 102px; text-align: center; font-family: var(--font); font-size: 10.5px; font-weight: 700; }
+    .cf-foot { margin-top: 16px; display: flex; justify-content: space-between; font-size: 10.5px; }
+
+    /* Profile / Timetable */
+    .tt-wrap { overflow-x: auto; }
+    .tt-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .tt-tbl th, .tt-tbl td { border: 1px solid var(--border); padding: 9px 10px; text-align: center; }
+    .tt-tbl th { background: var(--alt); color: var(--navy); font-weight: 700; white-space: nowrap; }
+    .tt-tbl td.slot-active { background: #eef1fa; color: var(--navy); font-weight: 700; }
+
+    /* Mobile Bottom Nav (ONLY visible when signed in!) */
+    .bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: #fff; border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .bnav-btn { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; color: var(--muted); padding: 4px 2px; }
+    .bnav-btn svg { width: 19px; height: 19px; }
+    .bnav-btn.active { color: var(--navy); font-weight: 800; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--navy); color: #fff; padding: 10px 15px; border-radius: 8px;
+      border-left: 4px solid var(--copper); font-size: 13px; font-weight: 600;
+      z-index: 160; opacity: 0; pointer-events: none; transform: translateY(10px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .app-shell.open { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; top: 3px; left: 0; bottom: 0; width: min(290px, 84vw); transform: translateX(-100%); transition: transform 0.22s ease; }
+      .sidebar.open { transform: translateX(0); }
+      .side-close, .menu-btn { display: inline-flex; }
+      .top-div, .top-title { display: none; }
+      .topbar { padding: 8px 14px; }
+      .content { padding: 16px 14px 86px; }
+      .app-shell.open ~ .bottom-nav { display: grid; }
+      .toast { bottom: 76px; left: 14px; right: 14px; text-align: center; }
+      .ws-mtabs { display: grid; }
+      .ws-grid { grid-template-columns: 1fr; }
+      .mod-list { max-height: none; }
+      .ws-grid.show-editor .mod-list { display: none; }
+      .ws-grid.show-list .ws-editor { display: none; }
+    }
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .top-logo { height: 36px; max-width: 148px; }
+      .user-meta { display: none; }
+      .user-chip { padding: 2px; border: 0; }
+      .field input, .field textarea { font-size: 16px; }
+      .cf-paper { padding: 16px 14px; }
+      .cf-meta { width: 100%; }
+      .head-actions { width: 100%; }
+      .head-actions .btn { flex: 1; }
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 10mm 12mm; }
+      body * { visibility: hidden !important; }
+      .cf-print-zone, .cf-print-zone * { visibility: visible !important; }
+      .cf-print-zone { position: absolute !important; left: 0; top: 0; width: 100%; max-width: none; margin: 0; }
+      .cf-paper { border: 0 !important; box-shadow: none !important; padding: 0 !important; page-break-after: always; }
+      .cf-paper:last-child { page-break-after: auto; }
+      .cf-toc th { background: #8cc63f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-stripe"></div>
+
+  <!-- MINIMAL FACULTY LOGIN -->
+  <section class="login-screen" id="loginScreen" aria-label="Faculty Sign in">
+    <div class="login-card">
+      <div class="login-logo">
+        <img src="./islec-logo.png" alt="ISL Engineering College" id="loginLogoImg" />
+      </div>
+      <h1>Sign in</h1>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginId">ID</label>
+          <input id="loginId" type="text" autocomplete="username" required autofocus />
+        </div>
+        <div class="field">
+          <label for="loginPw">Password</label>
+          <div class="pw-wrap">
+            <input id="loginPw" type="password" autocomplete="current-password" required />
+            <button type="button" class="pw-toggle" id="pwToggle">Show</button>
+          </div>
+        </div>
+        <p class="login-err" id="loginErr" role="alert">Invalid ID or password.</p>
+        <button class="btn btn-primary" type="submit" style="width:100%;min-height:42px;font-size:14px;">Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FACULTY APP -->
+  <div class="side-backdrop" id="sideBackdrop"></div>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar" aria-label="Faculty navigation">
+      <div class="side-head">
+        <div class="side-brand">
+          <div class="side-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="26" height="26">
+              <rect width="36" height="36" rx="5" fill="#111a5a"/>
+              <circle cx="18" cy="7.5" r="3.4" fill="#fff"/>
+              <polygon points="16.4,12.5 16.4,28 8,28" fill="#fff"/>
+              <polygon points="19.6,12.5 19.6,28 28,28" fill="#fff"/>
+              <polygon points="6,30.5 13,22 10.5,30.5" fill="#c95e24"/>
+              <polygon points="30,30.5 23,22 25.5,30.5" fill="#c95e24"/>
+            </svg>
+          </div>
+          <div>
+            <strong>ISLEC Course File ERP</strong>
+            <span>Faculty Workspace</span>
+          </div>
+        </div>
+        <button class="side-close" type="button" id="sideCloseBtn" aria-label="Close menu">✕</button>
+      </div>
+
+      <div class="fac-chip">
+        <strong id="sideFacName">Faculty</strong>
+        <span><span class="fac-dot"></span><span id="sideFacMeta">Department</span></span>
+      </div>
+
+      <div class="nav-label">My Teaching</div>
+      <nav id="sideNav"></nav>
+
+      <div class="side-foot">
+        <div>ISLEC Course File Format<br />March 2026 (46 items)</div>
+        <button class="side-ghost-btn" type="button" id="signOutBtn">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="menu-btn" type="button" id="menuBtn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <img src="./islec-logo.png" alt="ISL Engineering College" class="top-logo" />
+          <div class="top-div"></div>
+          <div class="top-title">
+            <strong>Faculty Course File Portal</strong>
+            <span>Approved by AICTE · Affiliated to Osmania University</span>
+          </div>
+        </div>
+        <div class="user-chip">
+          <div class="avatar" id="topAv">FA</div>
+          <div class="user-meta">
+            <strong id="topName">Faculty</strong>
+            <span id="topRole">Assistant Professor</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="mainContent"></main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation (hidden on login screen!) -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="bnav-btn active" data-bnav="courses">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Courses
+    </button>
+    <button class="bnav-btn" data-bnav="editor">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      Fill File
+    </button>
+    <button class="bnav-btn" data-bnav="format">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+      Format/PDF
+    </button>
+    <button class="bnav-btn" data-bnav="profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- FILE PREVIEW / MODAL -->
+  <div class="modal-bg" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="previewTitle">File Preview</h3>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="btn btn-primary btn-sm" id="previewDlBtn" style="display:none;">Download</button>
+          <button type="button" class="btn btn-sm" id="previewCloseBtn">Close</button>
+        </div>
+      </div>
+      <div class="modal-body" id="previewBody"></div>
+    </div>
+  </div>
+
+  <!-- ADD CROSS-BRANCH SUBJECT MODAL -->
+  <div class="modal-bg" id="addCourseModal" role="dialog" aria-modal="true" aria-labelledby="addCourseTitle">
+    <div class="modal-box sm">
+      <div class="modal-head">
+        <h3 id="addCourseTitle">Add Subject (Any Branch)</h3>
+        <button type="button" class="btn btn-sm" id="addCourseCloseBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <form id="addCourseForm">
+          <div class="form-grid2">
+            <div class="field">
+              <label for="ncDept">Branch / Department</label>
+              <select id="ncDept" style="width:100%;min-height:42px;border:1px solid var(--border-strong);border-radius:7px;padding:8px 10px;background:#fff;">
+                <option value="IT">IT</option>
+                <option value="CSE">CSE</option>
+                <option value="AI & DS">AI &amp; DS</option>
+                <option value="ECE">ECE</option>
+                <option value="ME">ME</option>
+                <option value="CIVIL">CIVIL</option>
+                <option value="MBA">MBA</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ncCode">Course Code</label>
+              <input id="ncCode" type="text" placeholder="e.g. CS504PE" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ncName">Course Name</label>
+            <input id="ncName" type="text" placeholder="e.g. Compiler Design" required />
+          </div>
+          <div class="form-grid2">
+            <div class="field">
+              <label for="ncYearSem">Year / Semester</label>
+              <input id="ncYearSem" type="text" value="III Year / V Sem" required />
+            </div>
+            <div class="field">
+              <label for="ncSec">Section</label>
+              <input id="ncSec" type="text" value="Sec A" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ncAy">Academic Year</label>
+            <input id="ncAy" type="text" value="2025–26" required />
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+            <button type="button" class="btn" id="addCourseCancelBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create 46-Item File</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SESSION_KEY = "islec_faculty_session_v1";
+      const DATA_KEY = "islec_faculty_data_v3";
+      const IDB_NAME = "islec_faculty_files_v1";
+      const IDB_STORE = "files";
+      const PO_COLS = ["PO1","PO2","PO3","PO4","PO5","PO6","PO7","PO8","PO9","PO10","PO11","PO12","PSO1","PSO2"];
+      const ALL_DEPTS = ["IT","CSE","AI & DS","ECE","ME","CIVIL","MBA"];
+
+      // Real client-side file storage using IndexedDB (persists real file bytes across refreshes!)
+      function openFileDb() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) { reject(new Error("IndexedDB unavailable")); return; }
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE, { keyPath: "key" });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+      async function idbPutFile(rec) {
+        const db = await openFileDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(rec);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+      async function idbGetFile(key) {
+        const db = await openFileDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const rq = tx.objectStore(IDB_STORE).get(key);
+          rq.onsuccess = () => resolve(rq.result || null);
+          rq.onerror = () => reject(rq.error);
+        });
+      }
+      async function idbDeleteFile(key) {
+        const db = await openFileDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+      async function idbClearAll() {
+        try {
+          const db = await openFileDb();
+          await new Promise((res, rej) => {
+            const tx = db.transaction(IDB_STORE, "readwrite");
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = () => res();
+            tx.onerror = () => rej(tx.error);
+          });
+        } catch {}
+      }
+      function fmtBytes(bytes) {
+        if (!bytes) return "0 KB";
+        const kb = Math.max(1, Math.round(bytes / 1024));
+        return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
+      }
+      function nowStamp() {
+        return new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      }
+      function addLog(c, text) {
+        if (!c.log) c.log = [];
+        c.log.unshift({ text, at: nowStamp(), by: FACULTY[facKey]?.name || "Faculty" });
+        if (c.log.length > 30) c.log.length = 30;
+      }
+      function defaultStructured(code) {
+        return {
+          cos: [
+            { co: "CO1", stmt: `Understand core concepts and formal models of ${code}.`, btl: "BTL2" },
+            { co: "CO2", stmt: `Apply theoretical principles to solve standard engineering problems.`, btl: "BTL3" },
+            { co: "CO3", stmt: `Analyze algorithms, designs, or proofs for correctness and efficiency.`, btl: "BTL4" }
+          ],
+          copo: {
+            CO1: { PO1: 3, PO2: 2, PO3: 1, PSO1: 2 },
+            CO2: { PO1: 3, PO2: 3, PO3: 2, PSO1: 3, PSO2: 1 },
+            CO3: { PO1: 2, PO2: 3, PO3: 2, PO4: 2, PSO1: 2, PSO2: 2 }
+          },
+          lessonPlan: [
+            { unit: "Unit 1", topic: "Introduction & Course Overview", date: "", method: "Chalk & Talk / PPT", btl: "BTL1", co: "CO1" }
+          ],
+          learners: [
+            { roll: "160522737001", name: "Sample Student A", marks: "42", cat: "Weak" },
+            { roll: "160522737002", name: "Sample Student B", marks: "91", cat: "Advanced" }
+          ],
+          remedial: [
+            { date: "", day: "Tue", period: "14:20–15:20", attended: "0", mode: "Theory" }
+          ]
+        };
+      }
+      function ensureCourseExtras(c) {
+        if (!c.structured) c.structured = defaultStructured(c.code);
+        if (!c.log) c.log = [];
+        ITEMS.forEach(([s]) => {
+          if (!c.items[s].versions) c.items[s].versions = [];
+        });
+      }
+
+      const INSTITUTE_VISION = "Strive continuously for excellence in professional education through Quality, Innovation, Team Work and Value creation, to emerge as a premier Institute in the State and the Nation.";
+      const INSTITUTE_MISSION = [
+        "To impart quality professional education that meets the needs of present and emerging technological world.",
+        "To strive for student achievement and success, while preparing them for life, career and leadership.",
+        "To produce graduates with professional ethics and responsibility towards the development of industry and the society and for sustainable development.",
+        "To ensure abilities in the graduates to lead technical and management teams for conception, development and management of projects for industrial and national development.",
+        "To forge mutually beneficial relationships with government organizations, industries, society and the alumni."
+      ];
+
+      // Exact March 2026 ISLEC PDF items (1-26 Page 1, 27-38 & 40-47 Page 2)
+      // Tuple: [sno, group, title, type]  (type: auto | master | form | link | file)
+      const ITEMS = [
+        [1, 1, "Cover Page", "auto"],
+        [2, 1, "Certificate", "auto"],
+        [3, 1, "Table of Contents", "auto"],
+        [4, 1, "Vision and Mission of the Institute", "master"],
+        [5, 1, "Vision and Mission of the Program (Department)", "master"],
+        [6, 1, "Program Educational Objectives (PEOs)", "master"],
+        [7, 1, "Program Specific Outcomes (PSOs)", "master"],
+        [8, 1, "Program Outcomes (POs)", "master"],
+        [9, 2, "Course Syllabus", "file"],
+        [10, 2, "Course Outcomes (COs)", "form"],
+        [11, 2, "Course Outcomes Mapping with POs and PSOs", "form"],
+        [12, 2, "Justification for CO-PO and CO-PSO mapping", "form"],
+        [13, 2, "Class roll list", "master"],
+        [14, 2, "Academic Calendar / Almanac", "master"],
+        [15, 2, "Class time table and Individual time table", "master"],
+        [16, 2, "Course delivery program", "form"],
+        [17, 2, "Detailed Lesson Plan", "file"],
+        [18, 3, "List of Gaps Identified (if Any)", "form"],
+        [19, 3, "Mode of delivering the Identified gaps (if Any)", "form"],
+        [20, 3, "Topic Beyond Syllabus Identified (if Any)", "form"],
+        [21, 3, "Mode of delivering the Topics beyond syllabus (if Any)", "form"],
+        [22, 3, "Daily log of topics covered", "file"],
+        [23, 3, "Complete Lecture Notes/ Handouts - Unit wise", "file"],
+        [24, 3, "Website related to the course", "link"],
+        [25, 3, "Faculty Blogs", "link"],
+        [26, 3, "Youtube channel related to the course", "link"],
+        [27, 4, "Unit wise quiz, short and long answer question bank", "file"],
+        [28, 4, "Activity for part A (Quizzes,class room participation/quality circle etc..)", "file"],
+        [29, 4, "Quality Circle with related proof", "file"],
+        [30, 4, "Social Media (Google Form ) with related proof", "link"],
+        [31, 4, "Activity for part B (Assignment/Tutorial Questions etc..)", "file"],
+        [32, 4, "Assignment Questions", "file"],
+        [33, 4, "Tutorial classes -Proof", "file"],
+        [34, 4, "Part C- Internal (CIE) Question Papers", "file"],
+        [35, 4, "Samples (Best, Average, Worst) of both CIE-I, and CIE-II Exams", "file"],
+        [36, 4, "University Previous year Question Papers", "file"],
+        [37, 5, "List of weak and advanced learners", "form"],
+        [38, 5, "Action plan for both weak and advanced learners", "form"],
+        [40, 5, "Activities for weak learners, remedial classes, etc.. with proper documentation", "file"],
+        [41, 5, "Activities for advanced learners, filed work, projects, NPTEL Courses etc..with proper documentation", "file"],
+        [42, 5, "Attendance register", "file"],
+        [43, 6, "Course end survey form, analysis and sample filled forms", "link"],
+        [44, 6, "Course Attainment – EXCEL Sheet", "file"],
+        [45, 6, "Course attainments sheets for CO, PO", "file"],
+        [46, 6, "Result Analysis", "form"],
+        [47, 6, "Action Plan to improve CO attainment next time", "form"]
+      ];
+      const GROUPS = [
+        [1, "1. Basic Course Information (1–8)"],
+        [2, "2. Course Planning & OBE (9–17)"],
+        [3, "3. Teaching & Learning (18–26)"],
+        [4, "4. Continuous Internal Evaluation (27–36)"],
+        [5, "5. Student Performance Improvement (37–42)"],
+        [6, "6. Attainment & CQI (43–47)"]
+      ];
+
+      const ACCOUNTS = {
+        "ahad.it": { pw: "ISLEC@2026", facultyKey: "ahad" },
+        "ahad@islec.edu.in": { pw: "ISLEC@2026", facultyKey: "ahad" },
+        "javeed.it": { pw: "ISLEC@2026", facultyKey: "javeed" },
+        "javeed@islec.edu.in": { pw: "ISLEC@2026", facultyKey: "javeed" },
+        "imran.cse": { pw: "ISLEC@2026", facultyKey: "imran" },
+        "syed.imran@islec.edu.in": { pw: "ISLEC@2026", facultyKey: "imran" }
+      };
+
+      const FACULTY = {
+        ahad: { name: "Dr. Abdul Ahad Afroz", designation: "Assistant Professor", dept: "IT", email: "ahad@islec.edu.in", init: "AA" },
+        javeed: { name: "Mr. Mohammed Javeed", designation: "Assistant Professor", dept: "IT", email: "javeed@islec.edu.in", init: "MJ" },
+        imran: { name: "Dr. Syed Imran", designation: "Associate Professor", dept: "CSE", email: "syed.imran@islec.edu.in", init: "SI" }
+      };
+
+      const UPLOAD_HINTS = {
+        9: "Official university/autonomous syllabus PDF for this subject.",
+        10: "List of Course Outcomes (CO1–CO5) with action verbs and BTL level.",
+        11: "CO–PO (PO1–PO12) and CO–PSO (PSO1–PSO2) mapping table (scale 1–3).",
+        12: "Short justification explaining why each CO maps to those POs/PSOs.",
+        16: "Semester course delivery plan / schedule showing lectures and assessments.",
+        17: "Unit-wise detailed lesson plan (topic, date, teaching method, BTL, CO).",
+        18: "Any gaps identified between university syllabus and industry/GATE needs.",
+        19: "How you addressed those gaps (guest lecture, demo, lab exercise, etc.).",
+        20: "Extra topics taught beyond the syllabus (if any).",
+        21: "Proof/mode used to deliver topics beyond syllabus (PPT, seminar, video).",
+        22: "Daily/date-wise log of topics actually covered in class (Excel or scanned PDF).",
+        23: "Complete unit-wise lecture notes, handouts, or PPTs (PDF/PPTX/DOCX).",
+        24: "Reference website links related to the course (NPTEL, docs, tutorials).",
+        25: "Faculty blog or online article links written for students.",
+        26: "YouTube playlist or lecture video links for the course topics.",
+        27: "Unit-wise quiz, short-answer, and long-answer question bank PDF/DOCX.",
+        28: "Part A activity proof (quiz sheet, classroom participation, score sheet).",
+        29: "Quality Circle activity document and student participation proof/photos.",
+        30: "Google Form quiz/poll link plus screenshot/response proof.",
+        31: "Part B activity proof (assignment/tutorial problem sheet and evaluation).",
+        32: "Issued assignment questions for all units (PDF/DOCX).",
+        33: "Tutorial class sheet, attendance, or solved work proof.",
+        34: "Internal exam (CIE-I & CIE-II) question papers with CO/BTL tags.",
+        35: "Scanned Best, Average, and Worst answer scripts for BOTH CIE-I & CIE-II.",
+        36: "Previous year Osmania University / Autonomous end-sem question papers.",
+        37: "List of weak and advanced learners (Roll No, Name, Marks).",
+        38: "Action plan explaining support for weak learners and challenges for advanced learners.",
+        40: "Remedial class log, attendance, extra tests, and proof for weak learners.",
+        41: "Proof of NPTEL certificates, mini-projects, workshops, or field work for advanced learners.",
+        42: "Final scanned/exported subject attendance register PDF or Excel.",
+        43: "Course end survey Google Form link, summary analysis, and sample filled responses.",
+        44: "CO attainment calculation Excel workbook (.xlsx) with formulas.",
+        45: "Final CO, PO, and PSO attainment summary sheets (PDF/XLSX).",
+        46: "End-semester result analysis (pass %, grade split, toppers, failures).",
+        47: "Continuous improvement (CQI) action plan to raise CO attainment next semester."
+      };
+
+      function buildItemState(fillCount, notes = {}) {
+        const map = {};
+        let c = 0;
+        ITEMS.forEach(([sno, , , type]) => {
+          if (type === "auto") {
+            map[sno] = { status: "done", val: "Auto-generated from course metadata.", fileName: "", versions: [], note: "", naReason: "", v: 1 };
+          } else if (type === "master") {
+            map[sno] = { status: "done", val: sno === 4 ? INSTITUTE_VISION : "Inherited from approved College / Department master data.", fileName: "", versions: [], note: "", naReason: "", v: 1 };
+          } else if (notes[sno]) {
+            const sampleName = sno === 35 ? "CIE1_Scanned_Samples.pdf (1.8 MB)" : sno === 44 ? "CO_Attainment_Draft.xlsx (420 KB)" : sno === 23 ? "Unit1_2_Notes.pdf (2.4 MB)" : "";
+            map[sno] = { status: "flagged", val: "", fileName: sampleName, versions: sampleName ? [{ v: 1, name: sampleName.replace(/ \([^)]+\)$/, ""), sizeLabel: (sampleName.match(/\(([^)]+)\)$/)||["","1.0 MB"])[1], key: "", demo: true, at: "Sample" }] : [], note: notes[sno], naReason: "", v: 1 };
+          } else if (c < fillCount) {
+            c++;
+            const fname = type === "file" ? `ISLEC_Item_${sno}.pdf` : "";
+            map[sno] = {
+              status: "done",
+              val: type === "link" ? `https://islec.edu.in/resources/${sno}` : type === "form" ? "Saved entry verified." : "",
+              fileName: fname ? `${fname} (1.2 MB)` : "",
+              versions: fname ? [{ v: 1, name: fname, sizeLabel: "1.2 MB", key: "", demo: true, at: "Sample" }] : [],
+              note: "", naReason: "", v: 1
+            };
+          } else {
+            map[sno] = { status: "pending", val: "", fileName: "", versions: [], note: "", naReason: "", v: 1 };
+          }
+        });
+        return map;
+      }
+
+      function seedData() {
+        return {
+          courses: [
+            { id: "c1", owner: "ahad", code: "PC501IT", name: "Automata Theory", dept: "IT", yearSem: "III Year / V Sem", section: "3rd IT", ay: "2024–25", status: "Dean Approved", items: buildItemState(34) },
+            { id: "c6", owner: "ahad", code: "CS405PC", name: "Formal Languages & Automata", dept: "CSE", yearSem: "II Year / IV Sem", section: "Sec B", ay: "2025–26", status: "In Progress", items: buildItemState(10) },
+            { id: "c7", owner: "ahad", code: "AD503PE", name: "Computational Theory for AI", dept: "AI & DS", yearSem: "III Year / V Sem", section: "Sec A", ay: "2025–26", status: "Correction Required", items: buildItemState(18, { 23: "Upload complete Unit 3–5 lecture notes PDF before submitting to AI & DS HoD." }) },
+            { id: "c2", owner: "javeed", code: "PC502IT", name: "Operating System", dept: "IT", yearSem: "III Year / V Sem", section: "IT", ay: "2024–25", status: "In Progress", items: buildItemState(28, { 44: "Pending final CO attainment Excel formula totals." }) },
+            { id: "c3", owner: "javeed", code: "PE732IT", name: "Cyber Security", dept: "IT", yearSem: "IV Year / VII Sem", section: "IT", ay: "2024–25", status: "HoD Verified", items: buildItemState(32) },
+            { id: "c8", owner: "javeed", code: "EC604OE", name: "Network Security Basics", dept: "ECE", yearSem: "III Year / VI Sem", section: "Sec A", ay: "2025–26", status: "In Progress", items: buildItemState(8) },
+            { id: "c4", owner: "imran", code: "CS401", name: "Database Management Systems", dept: "CSE", yearSem: "II Year / IV Sem", section: "Sec A", ay: "2025–26", status: "Correction Required", items: buildItemState(20, { 35: "Upload Best, Average, and Worst scanned scripts for CIE-II as well.", 44: "Missing Sheet2 CO-PO direct attainment formula totals." }) },
+            { id: "c5", owner: "imran", code: "CS602", name: "Machine Learning", dept: "CSE", yearSem: "III Year / VI Sem", section: "Sec B", ay: "2025–26", status: "In Progress", items: buildItemState(14) },
+            { id: "c9", owner: "imran", code: "MB205OE", name: "Business Analytics", dept: "MBA", yearSem: "I Year / II Sem", section: "Sec A", ay: "2025–26", status: "In Progress", items: buildItemState(6) }
+          ]
+        };
+      }
+
+      let data = (() => {
+        try {
+          const r = localStorage.getItem(DATA_KEY);
+          const d = r ? JSON.parse(r) : seedData();
+          d.courses.forEach(ensureCourseExtras);
+          return d;
+        } catch {
+          const d = seedData();
+          d.courses.forEach(ensureCourseExtras);
+          return d;
+        }
+      })();
+      let facKey = null;
+      let view = "courses";
+      let activeCourseId = null;
+      let activeSno = 9;
+      let branchFilter = "ALL";
+      let wsPane = "editor"; // mobile pane toggle: "list" | "editor"
+
+      function save() { localStorage.setItem(DATA_KEY, JSON.stringify(data)); }
+      function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[m])); }
+      let toastT;
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg; el.classList.add("show");
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+
+      function myCourses() { return data.courses.filter((c) => c.owner === facKey); }
+      function activeCourse() { return myCourses().find((c) => c.id === activeCourseId) || myCourses()[0]; }
+
+      function courseStats(c) {
+        let done = 0, flagged = 0, na = 0, pending = 0;
+        ITEMS.forEach(([sno]) => {
+          const s = c.items[sno].status;
+          if (s === "done") done++;
+          else if (s === "flagged") flagged++;
+          else if (s === "na_pending") na++;
+          else pending++;
+        });
+        const total = ITEMS.length;
+        const pct = Math.round((done / total) * 100);
+        return { total, done, flagged, na, pending, pct };
+      }
+
+      function statusBadge(s) {
+        const map = {
+          "Dean Approved": "b-green",
+          "HoD Verified": "b-copper",
+          "Submitted": "b-blue",
+          "In Progress": "b-amber",
+          "Correction Required": "b-red"
+        };
+        return `<span class="badge ${map[s] || "b-navy"}"><span class="badge-dot"></span>${esc(s)}</span>`;
+      }
+
+      function closeMenu() {
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("sideBackdrop").classList.remove("open");
+      }
+
+      function renderChrome() {
+        const f = FACULTY[facKey];
+        document.getElementById("sideFacName").textContent = f.name;
+        document.getElementById("sideFacMeta").textContent = `${f.dept} · ${f.designation}`;
+        document.getElementById("topName").textContent = f.name;
+        document.getElementById("topRole").textContent = `${f.designation} · ${f.dept}`;
+        document.getElementById("topAv").textContent = f.init;
+
+        const flagTotal = myCourses().reduce((s, c) => s + courseStats(c).flagged, 0);
+        const nav = [
+          ["courses", "My Courses", "grid", myCourses().length],
+          ["editor", "Fill Course File (46)", "list", flagTotal || undefined],
+          ["format", "Exact Format / Print", "file"],
+          ["profile", "Profile & Timetable", "user"]
+        ];
+        const icons = {
+          grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+          list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+          file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+          user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+        };
+        document.getElementById("sideNav").innerHTML = nav.map(([id, lbl, ic, cnt]) => `
+          <button type="button" class="nav-btn ${view === id ? "active" : ""}" data-nav="${id}">
+            <span class="nav-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[ic]}</svg><span>${lbl}</span></span>
+            ${cnt !== undefined ? `<span class="nav-cnt tabular">${cnt}</span>` : ""}
+          </button>
+        `).join("");
+        document.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.nav; closeMenu(); render(); }));
+        document.querySelectorAll("[data-bnav]").forEach((b) => b.classList.toggle("active", b.dataset.bnav === view));
+      }
+
+      function renderCourses() {
+        const f = FACULTY[facKey];
+        const allList = myCourses();
+        const branches = [...new Set(allList.map((c) => c.dept))];
+        const list = branchFilter === "ALL" ? allList : allList.filter((c) => c.dept === branchFilter);
+        const avg = Math.round(allList.reduce((s, c) => s + courseStats(c).pct, 0) / allList.length);
+        const flagged = allList.reduce((s, c) => s + courseStats(c).flagged, 0);
+        const otherBranchCount = allList.filter((c) => c.dept !== f.dept).length;
+        const firstEditable = allList.find((c) => c.status !== "Dean Approved");
+        return `
+          <div class="page-head">
+            <div>
+              <h1>My Courses</h1>
+              <p>One login covers all subjects you teach — including subjects from <strong>other branches</strong>. Each course file routes to that subject's own branch HoD.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-sm" type="button" id="addCourseBtn">+ Add Subject</button>
+              ${firstEditable ? `<button class="btn btn-copper btn-sm" type="button" data-upload="${firstEditable.id}">Upload to ${esc(firstEditable.code)}</button>` : ""}
+            </div>
+          </div>
+
+          ${flagged ? `<div class="alert-box red"><strong>${flagged} item(s) flagged for correction.</strong> Click <strong>Upload Docs</strong> on the flagged subject below, attach the updated proof, and resubmit to that branch's HoD.</div>` : ""}
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><span>Assigned Subjects</span><strong class="tabular">${allList.length}</strong></div>
+            <div class="kpi-card"><span>Branches Taught</span><strong class="tabular">${branches.length}</strong></div>
+            <div class="kpi-card"><span>Other Branch Files</span><strong class="copper tabular">${otherBranchCount}</strong></div>
+            <div class="kpi-card"><span>Avg Completion</span><strong class="green tabular">${avg}%</strong></div>
+          </div>
+
+          ${branches.length > 1 ? `
+            <div class="branch-tabs" role="tablist" aria-label="Filter by branch">
+              <button type="button" class="branch-tab ${branchFilter==="ALL"?"active":""}" data-branch="ALL">All Branches (${allList.length})</button>
+              ${branches.map((b) => {
+                const cnt = allList.filter((c) => c.dept === b).length;
+                return `<button type="button" class="branch-tab ${branchFilter===b?"active":""}" data-branch="${esc(b)}">${esc(b)}${b===f.dept?" · Home":""} (${cnt})</button>`;
+              }).join("")}
+            </div>
+          ` : ""}
+
+          <div class="course-grid">
+            ${list.map((c) => {
+              const st = courseStats(c);
+              const isOther = c.dept !== f.dept;
+              const isLocked = c.status === "Dean Approved";
+              return `<div class="course-card ${st.flagged?"flag":isLocked?"done":""}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                  <div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+                      <span class="badge ${isOther?"b-copper":"b-navy"}">${esc(c.dept)}${isOther?" · Other Branch":" · Home"}</span>
+                    </div>
+                    <h3>${esc(c.code)} — ${esc(c.name)}</h3>
+                    <div class="course-meta">${esc(c.yearSem)} · ${esc(c.section)} · ${esc(c.ay)}</div>
+                  </div>
+                  ${statusBadge(c.status)}
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px;">
+                    <span>Progress</span><span class="tabular">${st.done}/${st.total} (${st.pct}%)</span>
+                  </div>
+                  <div class="prog-track"><div class="prog-fill ${st.pct>=95?"green":st.flagged?"copper":""}" style="width:${st.pct}%"></div></div>
+                </div>
+                <div style="font-size:12px;color:var(--muted);"><strong>${st.pending}</strong> pending · <strong>${st.flagged}</strong> flagged · Routes to <strong>${esc(c.dept)} HoD</strong></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  ${!isLocked ? `<button class="btn btn-copper btn-sm" type="button" data-upload="${c.id}">Upload Docs</button>` : ""}
+                  <button class="btn ${isLocked?"btn-primary":""} btn-sm" type="button" data-open="${c.id}">${isLocked?"View Course File":"Open Editor"}</button>
+                  <button class="btn btn-sm" type="button" data-fmt="${c.id}">Exact Format / Print</button>
+                </div>
+              </div>`;
+            }).join("")}
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <div class="panel-head">
+              <div>
+                <h2>How Uploading Works &amp; What to Upload</h2>
+                <p>Quick breakdown of all 46 Course File items (PDF, DOCX, XLSX, PPTX, JPG, PNG · max 20 MB each)</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="guide-grid">
+                <div class="guide-card"><strong>Auto / Master (11 items — No Upload)</strong>#1–3 cover, certificate, and index auto-fill from subject metadata. #4–8 (Vision/Mission/PEO/PSO/PO), #13 roll list, #14 calendar, and #15 timetable come from College/HoD.</div>
+                <div class="guide-card"><strong>Upload Files (18 items — Use Upload Button)</strong>#9 syllabus, #17 lesson plan, #22 daily log, #23 notes/PPTs, #27–29, #31–36 question banks, activities, assignments, CIE papers, scanned samples (Best/Avg/Worst), #40–42 proofs &amp; attendance, #44–45 attainment sheets.</div>
+                <div class="guide-card"><strong>Forms &amp; Links (17 items — Type or Attach)</strong>#10–12 COs &amp; mapping, #16 delivery plan, #18–21 gaps/beyond syllabus, #24–26 web/blog/YouTube links, #30 &amp; #43 Google Forms, #37–38 weak/advanced lists, #46–47 result analysis &amp; CQI.</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderStructuredEditor(c, sno) {
+        const s = c.structured;
+        if (sno === 10) {
+          return `
+            <div class="field" style="margin-top:4px;">
+              <label>Course Outcomes Table (CO1–CO5)</label>
+              <div class="tbl-scroll">
+                <table class="tbl-edit">
+                  <thead><tr><th style="width:78px;">CO</th><th>Outcome Statement</th><th style="width:94px;">BTL</th><th style="width:52px;"></th></tr></thead>
+                  <tbody>
+                    ${s.cos.map((r, i) => `<tr>
+                      <td><input data-st-tbl="cos" data-idx="${i}" data-k="co" value="${esc(r.co)}" /></td>
+                      <td><input data-st-tbl="cos" data-idx="${i}" data-k="stmt" value="${esc(r.stmt)}" placeholder="Describe outcome..." /></td>
+                      <td><select data-st-tbl="cos" data-idx="${i}" data-k="btl">${["BTL1","BTL2","BTL3","BTL4","BTL5","BTL6"].map((b) => `<option ${r.btl===b?"selected":""}>${b}</option>`).join("")}</select></td>
+                      <td><button type="button" class="btn btn-danger btn-sm" style="min-height:26px;padding:2px 7px;" data-st-del="cos" data-idx="${i}">×</button></td>
+                    </tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" data-st-add="cos">+ Add CO Row</button>
+                <button type="button" class="btn btn-primary btn-sm" data-st-save="cos">Save CO Table</button>
+              </div>
+            </div>`;
+        }
+        if (sno === 11) {
+          return `
+            <div class="field" style="margin-top:4px;">
+              <label>CO–PO / PSO Mapping Matrix (click cells to cycle: — → 1 → 2 → 3)</label>
+              <div class="tbl-scroll">
+                <table class="tbl-edit" style="min-width:740px;">
+                  <thead><tr><th>CO</th>${PO_COLS.map((p) => `<th style="text-align:center;">${p}</th>`).join("")}<th style="text-align:center;">Avg</th></tr></thead>
+                  <tbody>
+                    ${s.cos.map((coRow) => {
+                      const rowMap = s.copo[coRow.co] || {};
+                      const vals = PO_COLS.map((p) => Number(rowMap[p] || 0)).filter((v) => v > 0);
+                      const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : "—";
+                      return `<tr>
+                        <td><strong>${esc(coRow.co)}</strong></td>
+                        ${PO_COLS.map((p) => {
+                          const v = Number(rowMap[p] || 0);
+                          return `<td style="text-align:center;"><button type="button" class="copo-btn ${v?"v"+v:""}" data-copo-co="${esc(coRow.co)}" data-copo-po="${p}">${v || "—"}</button></td>`;
+                        }).join("")}
+                        <td style="text-align:center;font-weight:700;color:var(--navy);">${avg}</td>
+                      </tr>`;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-st-save="copo">Save Matrix</button>
+            </div>`;
+        }
+        if (sno === 17) {
+          return `
+            <div class="field" style="margin-top:4px;">
+              <label>Structured Lesson Plan Table (plus file upload below)</label>
+              <div class="tbl-scroll">
+                <table class="tbl-edit" style="min-width:680px;">
+                  <thead><tr><th style="width:78px;">Unit</th><th>Topic</th><th style="width:128px;">Date</th><th style="width:125px;">Method</th><th style="width:78px;">BTL</th><th style="width:70px;">CO</th><th style="width:44px;"></th></tr></thead>
+                  <tbody>
+                    ${s.lessonPlan.map((r, i) => `<tr>
+                      <td><input data-st-tbl="lessonPlan" data-idx="${i}" data-k="unit" value="${esc(r.unit)}" /></td>
+                      <td><input data-st-tbl="lessonPlan" data-idx="${i}" data-k="topic" value="${esc(r.topic)}" placeholder="Topic..." /></td>
+                      <td><input type="date" data-st-tbl="lessonPlan" data-idx="${i}" data-k="date" value="${esc(r.date)}" /></td>
+                      <td><input data-st-tbl="lessonPlan" data-idx="${i}" data-k="method" value="${esc(r.method)}" /></td>
+                      <td><select data-st-tbl="lessonPlan" data-idx="${i}" data-k="btl">${["BTL1","BTL2","BTL3","BTL4","BTL5","BTL6"].map((b) => `<option ${r.btl===b?"selected":""}>${b}</option>`).join("")}</select></td>
+                      <td><input data-st-tbl="lessonPlan" data-idx="${i}" data-k="co" value="${esc(r.co)}" /></td>
+                      <td><button type="button" class="btn btn-danger btn-sm" style="min-height:26px;padding:2px 7px;" data-st-del="lessonPlan" data-idx="${i}">×</button></td>
+                    </tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button type="button" class="btn btn-sm" data-st-add="lessonPlan">+ Add Lecture</button>
+                <button type="button" class="btn btn-primary btn-sm" data-st-save="lessonPlan">Save Lesson Plan</button>
+              </div>
+            </div>`;
+        }
+        if (sno === 37) {
+          const weak = s.learners.filter((x) => x.cat === "Weak").length;
+          const adv = s.learners.filter((x) => x.cat === "Advanced").length;
+          return `
+            <div class="field" style="margin-top:4px;">
+              <label>Weak &amp; Advanced Learners List (${weak} Weak · ${adv} Advanced)</label>
+              <div class="tbl-scroll">
+                <table class="tbl-edit">
+                  <thead><tr><th style="width:140px;">Roll No</th><th>Student Name</th><th style="width:82px;">Marks</th><th style="width:118px;">Category</th><th style="width:44px;"></th></tr></thead>
+                  <tbody>
+                    ${s.learners.map((r, i) => `<tr>
+                      <td><input data-st-tbl="learners" data-idx="${i}" data-k="roll" value="${esc(r.roll)}" /></td>
+                      <td><input data-st-tbl="learners" data-idx="${i}" data-k="name" value="${esc(r.name)}" /></td>
+                      <td><input data-st-tbl="learners" data-idx="${i}" data-k="marks" value="${esc(r.marks)}" /></td>
+                      <td><select data-st-tbl="learners" data-idx="${i}" data-k="cat"><option ${r.cat==="Weak"?"selected":""}>Weak</option><option ${r.cat==="Advanced"?"selected":""}>Advanced</option></select></td>
+                      <td><button type="button" class="btn btn-danger btn-sm" style="min-height:26px;padding:2px 7px;" data-st-del="learners" data-idx="${i}">×</button></td>
+                    </tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button type="button" class="btn btn-sm" data-st-add="learners">+ Add Student</button>
+                <button type="button" class="btn btn-primary btn-sm" data-st-save="learners">Save List</button>
+              </div>
+            </div>`;
+        }
+        if (sno === 40) {
+          return `
+            <div class="field" style="margin-top:4px;">
+              <label>Remedial Classes Log (plus attendance/proof upload below)</label>
+              <div class="tbl-scroll">
+                <table class="tbl-edit">
+                  <thead><tr><th style="width:132px;">Date</th><th style="width:82px;">Day</th><th style="width:120px;">Period</th><th style="width:82px;">Attended</th><th style="width:112px;">Mode</th><th style="width:44px;"></th></tr></thead>
+                  <tbody>
+                    ${s.remedial.map((r, i) => `<tr>
+                      <td><input type="date" data-st-tbl="remedial" data-idx="${i}" data-k="date" value="${esc(r.date)}" /></td>
+                      <td><input data-st-tbl="remedial" data-idx="${i}" data-k="day" value="${esc(r.day)}" /></td>
+                      <td><input data-st-tbl="remedial" data-idx="${i}" data-k="period" value="${esc(r.period)}" /></td>
+                      <td><input data-st-tbl="remedial" data-idx="${i}" data-k="attended" value="${esc(r.attended)}" /></td>
+                      <td><select data-st-tbl="remedial" data-idx="${i}" data-k="mode"><option ${r.mode==="Theory"?"selected":""}>Theory</option><option ${r.mode==="Retest"?"selected":""}>Retest</option><option ${r.mode==="Tutorial"?"selected":""}>Tutorial</option></select></td>
+                      <td><button type="button" class="btn btn-danger btn-sm" style="min-height:26px;padding:2px 7px;" data-st-del="remedial" data-idx="${i}">×</button></td>
+                    </tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button type="button" class="btn btn-sm" data-st-add="remedial">+ Add Session</button>
+                <button type="button" class="btn btn-primary btn-sm" data-st-save="remedial">Save Log</button>
+              </div>
+            </div>`;
+        }
+        return "";
+      }
+
+      function renderVersionList(it, sno, locked) {
+        const vers = it.versions || [];
+        if (!vers.length) return "";
+        return `
+          <div class="ver-list">
+            ${[...vers].reverse().map((vr) => `
+              <div class="ver-row">
+                <div class="ver-info">
+                  <span class="ver-tag">v${vr.v}</span>
+                  <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px;">${esc(vr.name)}</strong>
+                  <span style="color:var(--muted);">${esc(vr.sizeLabel)} · ${esc(vr.at || "")}${vr.demo ? " · sample" : " · stored"}</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" style="min-height:28px;padding:3px 8px;" data-ver-prev="${vr.v}" data-ver-sno="${sno}">Preview</button>
+                  <button type="button" class="btn btn-sm" style="min-height:28px;padding:3px 8px;" data-ver-dl="${vr.v}" data-ver-sno="${sno}">Download</button>
+                  ${!locked ? `<button type="button" class="btn btn-danger btn-sm" style="min-height:28px;padding:3px 8px;" data-ver-del="${vr.v}" data-ver-sno="${sno}">Delete</button>` : ""}
+                </div>
+              </div>
+            `).join("")}
+          </div>`;
+      }
+
+      function renderEditor() {
+        const c = activeCourse();
+        if (!c) return "";
+        ensureCourseExtras(c);
+        const st = courseStats(c);
+        const tpl = ITEMS.find((x) => x[0] === activeSno) || ITEMS[8];
+        const [sno, , title, type] = tpl;
+        const it = c.items[sno];
+        const locked = c.status === "Dean Approved";
+        const isMaster = type === "auto" || type === "master";
+        const altEditable = myCourses().find((x) => x.status !== "Dean Approved");
+        const hint = UPLOAD_HINTS[sno] || "";
+        const structHtml = (!isMaster && !locked) ? renderStructuredEditor(c, sno) : "";
+
+        return `
+          <div class="page-head">
+            <div>
+              <h1>${esc(c.code)} — ${esc(c.name)}</h1>
+              <p><span class="badge ${c.dept!==FACULTY[facKey].dept?"b-copper":"b-navy"}" style="margin-right:6px;">${esc(c.dept)}${c.dept!==FACULTY[facKey].dept?" · Other Branch":""}</span>${esc(c.yearSem)} · ${esc(c.section)} · ${st.done}/${st.total} complete (${st.pct}%)</p>
+            </div>
+            <div class="head-actions">
+              ${statusBadge(c.status)}
+              <button class="btn btn-sm" type="button" data-fmt="${c.id}">Exact Format / Print</button>
+              ${!locked ? `<button class="btn btn-primary btn-sm" type="button" id="submitHodBtn">Submit to ${esc(c.dept)} HoD</button>` : ""}
+            </div>
+          </div>
+
+          <div class="ws-mtabs">
+            <button type="button" class="ws-mtab ${wsPane==="list"?"active":""}" data-pane="list">All 46 Items</button>
+            <button type="button" class="ws-mtab ${wsPane==="editor"?"active":""}" data-pane="editor">Item #${sno}</button>
+          </div>
+
+          <div class="ws-grid ${wsPane==="list"?"show-list":"show-editor"}">
+            <div class="mod-list">
+              ${GROUPS.map(([gno, glbl]) => {
+                const gItems = ITEMS.filter((x) => x[1] === gno);
+                const gDone = gItems.filter(([s]) => c.items[s].status === "done").length;
+                return `<div class="mod-head"><span>${esc(glbl)}</span><span class="tabular">${gDone}/${gItems.length}</span></div>
+                  ${gItems.map(([s, , t]) => {
+                    const rowSt = c.items[s].status;
+                    const cls = rowSt === "done" ? "done" : rowSt === "flagged" ? "flag" : rowSt === "na_pending" ? "na" : "";
+                    return `<button type="button" class="comp-btn ${s===sno?"active":""}" data-sno="${s}">
+                      <span class="sno-box ${cls} tabular">${s}</span>
+                      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t)}</span>
+                    </button>`;
+                  }).join("")}`;
+              }).join("")}
+            </div>
+
+            <div class="ws-editor">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2>#${sno} · ${esc(title)}</h2>
+                    <p>${type==="auto"?"Auto-generated by system":type==="master"?"Inherited from College / Dept Master Data":type==="file"?"File upload (PDF, DOCX, XLSX, PPTX, JPG, PNG)":type==="link"?"URL / Online link":"Structured text / summary"} · v${it.v}</p>
+                  </div>
+                  <span class="badge ${it.status==="done"?"b-green":it.status==="flagged"?"b-red":it.status==="na_pending"?"b-copper":"b-amber"}">
+                    ${it.status==="done"?"Completed":it.status==="flagged"?"Flagged":it.status==="na_pending"?"N/A Pending":"Pending"}
+                  </span>
+                </div>
+                <div class="panel-body">
+                  ${it.note ? `<div class="alert-box red"><strong>HoD / DQAC Correction Note:</strong> ${esc(it.note)}</div>` : ""}
+                  ${it.naReason ? `<div class="alert-box copper"><strong>N/A Justification submitted:</strong> ${esc(it.naReason)} (awaiting HoD approval)</div>` : ""}
+
+                  ${isMaster ? `
+                    <div class="alert-box green" style="margin-bottom:0;">
+                      <strong>Already filled automatically.</strong> No upload needed from faculty.
+                      <div style="margin-top:8px;color:var(--ink-2);font-size:12.5px;line-height:1.5;">${esc(it.val)}</div>
+                    </div>
+                  ` : locked ? `
+                    <div class="alert-box green">
+                      This course file is <strong>Dean Approved</strong> and locked, so the Upload button is disabled here. You can still preview, print, or download it.
+                      ${altEditable ? `<div style="margin-top:10px;"><button class="btn btn-copper btn-sm" type="button" data-upload="${altEditable.id}">Switch to ${esc(altEditable.code)} (${esc(altEditable.dept)}) to Upload</button></div>` : ""}
+                    </div>
+                  ` : `
+                    ${hint ? `<div class="hint-box"><strong>What to ${type==="file"?"upload":"add"} for #${sno}:</strong> ${esc(hint)}</div>` : ""}
+                    ${structHtml}
+                    <div class="field">
+                      <label>${type === "file" ? "Upload proof / document (Required — stored in browser)" : "Attach supporting proof (Optional)"}</label>
+                      <div class="upload-zone ${it.fileName?"has-file":""}" id="uploadZone">
+                        <div class="upload-meta">
+                          <div class="upload-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                          </div>
+                          <div>
+                            <div style="font-size:13px;font-weight:700;color:${it.fileName?"var(--green)":"var(--navy)"};">
+                              ${it.fileName ? `Latest: ${esc(it.fileName)}` : "Drop file here or click Upload File"}
+                            </div>
+                            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">
+                              PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, JPG, PNG · Max 20 MB · Real file bytes saved locally with versions
+                            </div>
+                          </div>
+                        </div>
+                        <div class="upload-actions">
+                          <label class="btn ${it.fileName?"btn-sm":"btn-copper"}" style="cursor:pointer;">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            ${it.fileName ? "Upload New Version" : "Upload File"}
+                            <input type="file" id="fileInp" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.txt,.csv" style="display:none;" />
+                          </label>
+                        </div>
+                      </div>
+                      ${renderVersionList(it, sno, locked)}
+                    </div>
+                    <div class="field">
+                      <label>${type === "link" ? "URL / Link" : "Notes / Summary"}</label>
+                      ${type === "link"
+                        ? `<input id="itemVal" type="url" value="${esc(it.val)}" placeholder="https://..." />`
+                        : `<textarea id="itemVal" placeholder="Enter details for #${sno}...">${esc(it.val)}</textarea>`}
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+                      <button class="btn btn-primary" type="button" id="saveItemBtn">Save item</button>
+                    </div>
+                    <div style="border-top:1px solid #eef0f6;padding-top:14px;">
+                      <label style="display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:6px;">Not applicable to this subject? (requires ${esc(c.dept)} HoD approval)</label>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <input id="naInp" style="flex:1;min-width:180px;min-height:38px;border:1px solid var(--border-strong);border-radius:7px;padding:7px 10px;" value="${esc(it.naReason)}" placeholder="Write brief reason..." />
+                        <button class="btn btn-sm" type="button" id="naBtn">Request N/A</button>
+                      </div>
+                    </div>
+                  `}
+                </div>
+              </div>
+              ${c.log && c.log.length ? `
+                <div class="panel" style="margin-top:14px;">
+                  <div class="panel-head"><h2>Activity History (${esc(c.code)})</h2></div>
+                  <div class="panel-body">
+                    <div class="log-list">
+                      ${c.log.slice(0, 8).map((l) => `<div class="log-item"><span>${esc(l.text)}</span><span style="color:var(--muted);white-space:nowrap;">${esc(l.at)}</span></div>`).join("")}
+                    </div>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      function buildFormatHtml(c) {
+        const fac = FACULTY[facKey];
+        const logo = document.getElementById("loginLogoImg").src;
+        const p1 = ITEMS.slice(0, 26);
+        const p2 = ITEMS.slice(26);
+        const hdr = `<div class="cf-hdr"><img src="${logo}" alt="ISL Engineering College" /><div class="cf-addr">Approved By AICTE, Affiliated to Osmania University<br />Chandrayangutta, Bandlaguda, Hyderabad - 500005, Telangana State.<br />Email: info@islec.edu.in | Tel: 040-29880083 / 29880084</div></div>`;
+        const foot = `<div class="cf-foot"><span>ISLEC</span><span>COURSE FILE FORMAT</span><span>March 2026</span></div>`;
+        const rows = (arr) => arr.map(([s, , t]) => {
+          const st = c.items[s].status;
+          const lbl = st === "done" ? "Completed" : st === "flagged" ? "Flagged" : st === "na_pending" ? "N/A Pending" : "Pending";
+          const col = st === "done" ? "#147a4b" : st === "flagged" ? "#b42318" : st === "na_pending" ? "#c95e24" : "#666e89";
+          return `<tr><td class="sno">${s}</td><td>${esc(t)}</td><td class="st" style="color:${col};">${lbl}</td></tr>`;
+        }).join("");
+        return `
+          <div class="cf-print-zone">
+            <div class="cf-paper">
+              ${hdr}
+              <div><div class="cf-dept">DEPARTMENT OF ${esc(c.dept)}</div></div>
+              <div class="cf-title">COURSE FILE</div>
+              <table class="cf-meta">
+                <tr><td>Course Name</td><td>${esc(c.name)}</td></tr>
+                <tr><td>Course Code</td><td>${esc(c.code)}</td></tr>
+                <tr><td>Academic Year, Semester</td><td>${esc(c.ay)}, ${esc(c.yearSem)}</td></tr>
+                <tr><td>Department, Year, Section</td><td>${esc(c.dept)}, ${esc(c.yearSem)}, ${esc(c.section)}</td></tr>
+                <tr><td>Name of Faculty</td><td>${esc(fac.name)} (${esc(fac.designation)})</td></tr>
+              </table>
+              <table class="cf-toc"><thead><tr><th style="width:52px;">S. No.</th><th>Table of Contents</th><th style="width:102px;">Status</th></tr></thead><tbody>${rows(p1)}</tbody></table>
+              ${foot}
+            </div>
+            <div class="cf-paper">
+              ${hdr}
+              <table class="cf-toc"><thead><tr><th style="width:52px;">S. No.</th><th>Table of Contents</th><th style="width:102px;">Status</th></tr></thead><tbody>${rows(p2)}</tbody></table>
+              <div style="margin-top:34px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;text-align:center;font-family:var(--font);font-size:11.5px;font-weight:700;color:#111a5a;">
+                <div style="border-top:1px solid #222;padding-top:6px;">Faculty Signature<br /><span style="font-weight:400;font-size:10.5px;color:#444;">${esc(fac.name)}</span></div>
+                <div style="border-top:1px solid #222;padding-top:6px;">Head of Department<br /><span style="font-weight:400;font-size:10.5px;color:#444;">Dept. of ${esc(c.dept)}</span></div>
+                <div style="border-top:1px solid #222;padding-top:6px;">Dean Academics<br /><span style="font-weight:400;font-size:10.5px;color:#444;">Dr. Mohammed Abdul Bari</span></div>
+              </div>
+              ${foot}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderFormat() {
+        const c = activeCourse();
+        if (!c) return "";
+        return `
+          <div class="page-head">
+            <div>
+              <h1>Exact Course File Format — ${esc(c.code)}</h1>
+              <p>Live 2-page printable copy matching ISLEC's March 2026 PDF. Print/Save PDF prints only the 2 formatted A4 pages.</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn" type="button" id="backToEdit">Back to Editor</button>
+              <button class="btn" type="button" id="printFormatBtn">Print / Save PDF</button>
+              <button class="btn" type="button" id="downloadFormatBtn">Download HTML</button>
+              <button class="btn btn-copper" type="button" id="downloadBinderBtn">Download Full PDF Binder</button>
+            </div>
+          </div>
+          ${buildFormatHtml(c)}
+        `;
+      }
+
+      function downloadFormat(c) {
+        const doc = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(c.code)} — ISLEC Course File</title><style>body{margin:0;padding:20px;background:#f0f2f7;font-family:Georgia,serif;color:#111}.bar{max-width:790px;margin:0 auto 14px;text-align:right;font-family:system-ui,sans-serif}.btn{padding:8px 15px;border-radius:7px;border:1px solid #111a5a;background:#111a5a;color:#fff;font-weight:700;cursor:pointer}.cf-print-zone{max-width:790px;margin:0 auto}.cf-paper{background:#fff;border:1px solid #ccc;padding:28px 34px 20px;margin-bottom:20px}.cf-hdr{text-align:center;margin-bottom:10px}.cf-hdr img{max-height:76px;max-width:100%;object-fit:contain}.cf-addr{font-size:10.5px;line-height:1.35;margin-top:4px}.cf-dept{font-size:13.5px;font-weight:700;border-bottom:1px dashed #333;display:inline-block;margin:6px 0 8px}.cf-title{text-align:center;color:#1e73be;font-size:20px;font-weight:700;margin:6px 0 14px}.cf-meta{width:82%;margin:0 auto 18px;border-collapse:collapse}.cf-meta td{border:1px solid #111;padding:6px 10px;font-size:12.5px}.cf-meta td:first-child{width:42%;font-weight:700}.cf-toc{width:100%;border-collapse:collapse}.cf-toc th{background:#8cc63f;border:1px solid #111;padding:6px 9px;font-size:12.5px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cf-toc td{border:1px solid #111;padding:4px 8px;font-size:11.8px}.cf-toc td.sno{width:52px;text-align:center}.cf-toc td.st{width:102px;text-align:center;font-family:system-ui,sans-serif;font-size:10.5px;font-weight:700}.cf-foot{margin-top:16px;display:flex;justify-content:space-between;font-size:10.5px}@media print{@page{size:A4 portrait;margin:10mm 12mm}body{background:#fff;padding:0}.bar{display:none}.cf-paper{border:0;padding:0;margin:0;page-break-after:always}.cf-paper:last-child{page-break-after:auto}}</style></head><body><div class="bar"><button class="btn" onclick="window.print()">Print / Save PDF</button></div>${buildFormatHtml(c)}</body></html>`;
+        const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `ISLEC_${c.code}_Course_File.html`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast(`Downloaded ${c.code} Course File`);
+      }
+
+      function renderProfile() {
+        const f = FACULTY[facKey];
+        const all = myCourses();
+        const c1 = all[0], c2 = all[1] || c1, c3 = all[2] || c1;
+        const lbl = (x) => `${esc(x.code)} (${esc(x.dept)})`;
+        return `
+          <div class="page-head">
+            <div><h1>Profile &amp; Timetable</h1><p>Faculty details auto-filled onto every Course File cover page (#1) and timetable (#15), across all assigned branches.</p></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Faculty Details</h2></div>
+            <div class="panel-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;font-size:13px;">
+              <div><span style="color:var(--muted);display:block;font-size:11.5px;">Name</span><strong>${esc(f.name)}</strong></div>
+              <div><span style="color:var(--muted);display:block;font-size:11.5px;">Designation</span><strong>${esc(f.designation)}</strong></div>
+              <div><span style="color:var(--muted);display:block;font-size:11.5px;">Home Department</span><strong>${esc(f.dept)}</strong></div>
+              <div><span style="color:var(--muted);display:block;font-size:11.5px;">Branches Teaching</span><strong>${esc([...new Set(all.map((x) => x.dept))].join(", "))}</strong></div>
+              <div><span style="color:var(--muted);display:block;font-size:11.5px;">College Email</span><strong>${esc(f.email)}</strong></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Weekly Timetable (ISLEC Period Timings)</h2></div>
+            <div class="panel-body tt-wrap">
+              <table class="tt-tbl">
+                <thead><tr><th>Day</th><th>09:30–10:30</th><th>10:30–11:30</th><th>11:30–12:30</th><th>12:30–13:30</th><th>14:20–15:20</th></tr></thead>
+                <tbody>
+                  <tr><th>Mon</th><td class="slot-active">${lbl(c1)}</td><td>—</td><td class="slot-active">${lbl(c2)}</td><td>—</td><td>Lab / Tutorial</td></tr>
+                  <tr><th>Tue</th><td>—</td><td class="slot-active">${lbl(c2)}</td><td>—</td><td class="slot-active">${lbl(c3)}</td><td>Remedial</td></tr>
+                  <tr><th>Wed</th><td class="slot-active">${lbl(c1)}</td><td>—</td><td>—</td><td class="slot-active">${lbl(c3)}</td><td>—</td></tr>
+                  <tr><th>Thu</th><td>—</td><td class="slot-active">${lbl(c2)}</td><td class="slot-active">${lbl(c3)}</td><td>—</td><td>Quality Circle</td></tr>
+                  <tr><th>Fri</th><td class="slot-active">${lbl(c1)}</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div><h2>Browser Storage &amp; Demo Controls</h2><p>Uploaded files persist locally via IndexedDB. Clear to restore default sample subjects.</p></div>
+              <button type="button" class="btn btn-danger btn-sm" id="resetDemoBtn">Reset All Demo Data</button>
+            </div>
+          </div>
+        `;
+      }
+
+      let activePreviewUrl = null;
+      function closePreviewModal() {
+        document.getElementById("previewModal").classList.remove("open");
+        document.getElementById("previewBody").innerHTML = "";
+        if (activePreviewUrl) { URL.revokeObjectURL(activePreviewUrl); activePreviewUrl = null; }
+      }
+      async function downloadStoredFile(c, sno, verNum) {
+        const vr = (c.items[sno].versions || []).find((x) => x.v === verNum);
+        if (!vr) return;
+        if (vr.demo || !vr.key) { toast("Sample entry — upload your real file to download bytes"); return; }
+        try {
+          const rec = await idbGetFile(vr.key);
+          if (!rec || !rec.blob) { toast("File data not found in browser storage"); return; }
+          const url = URL.createObjectURL(rec.blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = rec.name || vr.name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1200);
+          toast(`Downloading ${vr.name}`);
+        } catch { toast("Failed to read file from IndexedDB"); }
+      }
+      async function previewStoredFile(c, sno, verNum) {
+        const vr = (c.items[sno].versions || []).find((x) => x.v === verNum);
+        if (!vr) return;
+        const modal = document.getElementById("previewModal");
+        const title = document.getElementById("previewTitle");
+        const body = document.getElementById("previewBody");
+        const dlBtn = document.getElementById("previewDlBtn");
+        title.textContent = `#${sno} · v${vr.v} · ${vr.name}`;
+        dlBtn.style.display = "none";
+        if (vr.demo || !vr.key) {
+          body.innerHTML = `<div class="alert-box copper"><strong>Sample placeholder record (${esc(vr.name)}).</strong> Upload any real PDF, image, DOCX, XLSX, or PPTX file to preview and download its actual bytes directly inside this portal.</div>`;
+          modal.classList.add("open");
+          return;
+        }
+        try {
+          const rec = await idbGetFile(vr.key);
+          if (!rec || !rec.blob) {
+            body.innerHTML = `<div class="alert-box red">File bytes missing from browser storage.</div>`;
+            modal.classList.add("open");
+            return;
+          }
+          if (activePreviewUrl) URL.revokeObjectURL(activePreviewUrl);
+          activePreviewUrl = URL.createObjectURL(rec.blob);
+          dlBtn.style.display = "inline-flex";
+          dlBtn.onclick = () => downloadStoredFile(c, sno, verNum);
+          const mt = (rec.type || "").toLowerCase();
+          const nm = (rec.name || "").toLowerCase();
+          if (mt === "application/pdf" || nm.endsWith(".pdf")) {
+            body.innerHTML = `<iframe class="preview-frame" src="${activePreviewUrl}" title="${esc(rec.name)}"></iframe>`;
+          } else if (mt.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/.test(nm)) {
+            body.innerHTML = `<img class="preview-img" src="${activePreviewUrl}" alt="${esc(rec.name)}" />`;
+          } else if (mt.startsWith("text/") || /\.(txt|csv)$/.test(nm)) {
+            const txt = await rec.blob.text();
+            body.innerHTML = `<pre class="preview-pre">${esc(txt.slice(0, 20000))}</pre>`;
+          } else {
+            body.innerHTML = `<div class="alert-box"><strong>${esc(rec.name)}</strong> (${esc(fmtBytes(rec.size))})<br />Browser cannot render Office files inline. Click <strong>Download</strong> above to open it in Word / Excel / PowerPoint.</div>`;
+          }
+          modal.classList.add("open");
+        } catch {
+          toast("Preview failed");
+        }
+      }
+
+      // Real client-side PDF Binder generator (merges ISLEC Cover + TOC w/ Page Nos + Uploaded PDFs & Images!)
+      async function generatePdfBinder(c) {
+        if (!window.PDFLib) {
+          toast("PDF library still loading or offline — opening Print dialog");
+          window.print();
+          return;
+        }
+        const btn = document.getElementById("downloadBinderBtn");
+        if (btn) { btn.disabled = true; btn.textContent = "Building PDF..."; }
+        try {
+          const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+          const out = await PDFDocument.create();
+          const font = await out.embedFont(StandardFonts.Helvetica);
+          const bold = await out.embedFont(StandardFonts.HelveticaBold);
+          const fac = FACULTY[facKey];
+          const A4_W = 595.28, A4_H = 841.89;
+          const navy = rgb(0.067, 0.102, 0.353);
+          const copper = rgb(0.788, 0.369, 0.141);
+          const greenHdr = rgb(0.549, 0.776, 0.247);
+          const ink = rgb(0.09, 0.10, 0.18);
+          const muted = rgb(0.40, 0.43, 0.54);
+          const safe = (t) => String(t ?? "").replace(/[^\x20-\x7E]/g, "-");
+
+          // Pre-build appendix pages in a separate temp PDF so we know EXACT starting page number for every item!
+          const appendix = await PDFDocument.create();
+          const appFont = await appendix.embedFont(StandardFonts.Helvetica);
+          const appBold = await appendix.embedFont(StandardFonts.HelveticaBold);
+          const pageMap = { 1: 1, 2: 1, 3: 1 };
+          let curPage = 3; // Pages 1 & 2 are official ISLEC Cover + Index!
+
+          for (const [sno, , title] of ITEMS) {
+            if (sno <= 3) continue;
+            const it = c.items[sno];
+            const vers = (it.versions || []).filter((v) => !v.demo && v.key);
+            const latest = vers.length ? vers[vers.length - 1] : null;
+            if (!latest) continue;
+            try {
+              const rec = await idbGetFile(latest.key);
+              if (!rec || !rec.blob) continue;
+              const ab = await rec.blob.arrayBuffer();
+              const nm = (rec.name || "").toLowerCase();
+              const mt = (rec.type || "").toLowerCase();
+              pageMap[sno] = curPage;
+              if (mt === "application/pdf" || nm.endsWith(".pdf")) {
+                const src = await PDFDocument.load(ab, { ignoreEncryption: true });
+                const copied = await appendix.copyPages(src, src.getPageIndices());
+                copied.forEach((p) => { appendix.addPage(p); curPage++; });
+              } else if (mt === "image/png" || nm.endsWith(".png") || mt === "image/jpeg" || /\.jpe?g$/.test(nm)) {
+                const img = (mt === "image/png" || nm.endsWith(".png"))
+                  ? await appendix.embedPng(ab)
+                  : await appendix.embedJpg(ab);
+                const pg = appendix.addPage([A4_W, A4_H]);
+                pg.drawText(safe(`Item #${sno}: ${title}`), { x: 40, y: A4_H - 42, size: 11, font: appBold, color: navy });
+                pg.drawText(safe(`File: ${rec.name} (v${latest.v})`), { x: 40, y: A4_H - 58, size: 8.5, font: appFont, color: muted });
+                const maxW = A4_W - 80, maxH = A4_H - 110;
+                const sc = Math.min(maxW / img.width, maxH / img.height, 1);
+                const w = img.width * sc, h = img.height * sc;
+                pg.drawImage(img, { x: (A4_W - w) / 2, y: A4_H - 80 - h, width: w, height: h });
+                curPage++;
+              } else {
+                const pg = appendix.addPage([A4_W, A4_H]);
+                pg.drawRectangle({ x: 36, y: A4_H - 160, width: A4_W - 72, height: 110, borderColor: navy, borderWidth: 1 });
+                pg.drawText(safe(`Item #${sno}: ${title}`), { x: 52, y: A4_H - 86, size: 13, font: appBold, color: navy });
+                pg.drawText(safe(`Attached Office / Data File: ${rec.name} (${fmtBytes(rec.size)}, v${latest.v})`), { x: 52, y: A4_H - 112, size: 10, font: appFont, color: ink });
+                pg.drawText("Download original file individually from the portal. (Server LibreOffice converts Office files in prod.)", { x: 52, y: A4_H - 134, size: 9, font: appFont, color: muted });
+                curPage++;
+              }
+            } catch (err) {
+              console.warn("Skip merge #" + sno, err);
+            }
+          }
+
+          // Add summary page for structured tables if filled
+          if (c.structured && (c.structured.cos.length || c.structured.learners.length || c.structured.remedial.length)) {
+            const sp = appendix.addPage([A4_W, A4_H]);
+            let sy = A4_H - 48;
+            sp.drawText(safe(`${c.code} — Structured Course Data Summary`), { x: 40, y: sy, size: 13, font: appBold, color: navy }); sy -= 24;
+            sp.drawText("Course Outcomes (#10):", { x: 40, y: sy, size: 10.5, font: appBold, color: copper }); sy -= 15;
+            c.structured.cos.forEach((r) => {
+              sp.drawText(safe(`${r.co} [${r.btl}]: ${r.stmt}`.slice(0, 96)), { x: 46, y: sy, size: 9, font: appFont, color: ink }); sy -= 13;
+            });
+            sy -= 12;
+            sp.drawText(`Weak / Advanced Learners (#37): ${c.structured.learners.length} entries`, { x: 40, y: sy, size: 10.5, font: appBold, color: copper }); sy -= 15;
+            c.structured.learners.slice(0, 18).forEach((r) => {
+              sp.drawText(safe(`${r.roll} | ${r.name} | Marks: ${r.marks} | ${r.cat}`.slice(0, 96)), { x: 46, y: sy, size: 9, font: appFont, color: ink }); sy -= 13;
+            });
+            sy -= 12;
+            sp.drawText(`Remedial Sessions (#40): ${c.structured.remedial.length} entries`, { x: 40, y: sy, size: 10.5, font: appBold, color: copper }); sy -= 15;
+            c.structured.remedial.slice(0, 12).forEach((r) => {
+              sp.drawText(safe(`${r.date || "TBD"} | ${r.day} | ${r.period} | Attended: ${r.attended} | ${r.mode}`.slice(0, 96)), { x: 46, y: sy, size: 9, font: appFont, color: ink }); sy -= 13;
+            });
+            if (!pageMap[10]) pageMap[10] = curPage;
+            curPage++;
+          }
+
+          // Embed college logo PNG if available
+          let logoImg = null;
+          try {
+            const resp = await fetch("./islec-logo.png");
+            if (resp.ok) logoImg = await out.embedPng(await resp.arrayBuffer());
+          } catch {}
+
+          function drawHeader(pg) {
+            let y = A4_H - 36;
+            if (logoImg) {
+              const sc = Math.min(220 / logoImg.width, 48 / logoImg.height);
+              const lw = logoImg.width * sc, lh = logoImg.height * sc;
+              pg.drawImage(logoImg, { x: (A4_W - lw) / 2, y: y - lh, width: lw, height: lh });
+              y -= lh + 8;
+            } else {
+              pg.drawText("ISL ENGINEERING COLLEGE", { x: 185, y: y - 14, size: 14, font: bold, color: navy });
+              y -= 24;
+            }
+            const sub = "Approved By AICTE, Affiliated to Osmania University | Hyderabad - 500005";
+            pg.drawText(sub, { x: (A4_W - font.widthOfTextAtSize(sub, 8)) / 2, y, size: 8, font, color: muted });
+            return y - 16;
+          }
+          function drawFooter(pg, pgNo, total) {
+            pg.drawText("ISLEC  |  COURSE FILE FORMAT  |  March 2026", { x: 40, y: 20, size: 8, font, color: muted });
+            pg.drawText(`Page ${pgNo} of ${total}`, { x: A4_W - 95, y: 20, size: 8, font, color: muted });
+          }
+          function drawToc(pg, startY, arr) {
+            let y = startY;
+            const cols = [40, 76, 442, 502, A4_W - 40];
+            pg.drawRectangle({ x: cols[0], y: y - 18, width: cols[4] - cols[0], height: 18, color: greenHdr, borderColor: ink, borderWidth: 0.7 });
+            pg.drawText("S.No", { x: cols[0] + 6, y: y - 12, size: 8, font: bold, color: ink });
+            pg.drawText("Table of Contents", { x: cols[1] + 6, y: y - 12, size: 8, font: bold, color: ink });
+            pg.drawText("Status", { x: cols[2] + 6, y: y - 12, size: 8, font: bold, color: ink });
+            pg.drawText("Pg", { x: cols[3] + 10, y: y - 12, size: 8, font: bold, color: ink });
+            y -= 18;
+            for (const [s, , t] of arr) {
+              const rowH = 19;
+              const st = c.items[s].status;
+              const lbl = st === "done" ? "Done" : st === "flagged" ? "Flagged" : st === "na_pending" ? "N/A" : "Pending";
+              pg.drawRectangle({ x: cols[0], y: y - rowH, width: cols[4] - cols[0], height: rowH, borderColor: rgb(0.25, 0.25, 0.25), borderWidth: 0.45 });
+              pg.drawLine({ start: { x: cols[1], y }, end: { x: cols[1], y: y - rowH }, thickness: 0.45 });
+              pg.drawLine({ start: { x: cols[2], y }, end: { x: cols[2], y: y - rowH }, thickness: 0.45 });
+              pg.drawLine({ start: { x: cols[3], y }, end: { x: cols[3], y: y - rowH }, thickness: 0.45 });
+              pg.drawText(String(s), { x: cols[0] + 10, y: y - 12.5, size: 7.5, font, color: ink });
+              const shortT = safe(t.length > 74 ? t.slice(0, 71) + "..." : t);
+              pg.drawText(shortT, { x: cols[1] + 5, y: y - 12.5, size: 7.2, font, color: ink });
+              pg.drawText(lbl, { x: cols[2] + 6, y: y - 12.5, size: 7.2, font: bold, color: st === "done" ? rgb(0.08, 0.48, 0.29) : st === "flagged" ? rgb(0.7, 0.14, 0.09) : muted });
+              pg.drawText(pageMap[s] ? String(pageMap[s]) : "-", { x: cols[3] + 12, y: y - 12.5, size: 7.5, font, color: ink });
+              y -= rowH;
+            }
+            return y;
+          }
+
+          const totalPages = 2 + appendix.getPageCount();
+          const p1 = out.addPage([A4_W, A4_H]);
+          let y1 = drawHeader(p1);
+          p1.drawText(safe(`DEPARTMENT OF ${c.dept}`), { x: 40, y: y1, size: 10.5, font: bold, color: navy }); y1 -= 22;
+          p1.drawText("COURSE FILE", { x: (A4_W - bold.widthOfTextAtSize("COURSE FILE", 17)) / 2, y: y1, size: 17, font: bold, color: rgb(0.118, 0.451, 0.745) }); y1 -= 16;
+          const metaRows = [
+            ["Course Name", c.name],
+            ["Course Code", c.code],
+            ["Academic Year, Semester", `${c.ay}, ${c.yearSem}`],
+            ["Department, Year, Section", `${c.dept}, ${c.yearSem}, ${c.section}`],
+            ["Name of Faculty", `${fac.name} (${fac.designation})`]
+          ];
+          metaRows.forEach(([k, v]) => {
+            p1.drawRectangle({ x: 65, y: y1 - 18, width: A4_W - 130, height: 18, borderColor: ink, borderWidth: 0.5 });
+            p1.drawLine({ start: { x: 235, y: y1 }, end: { x: 235, y: y1 - 18 }, thickness: 0.5 });
+            p1.drawText(safe(k), { x: 72, y: y1 - 12.5, size: 8.5, font: bold, color: ink });
+            p1.drawText(safe(v), { x: 242, y: y1 - 12.5, size: 8.5, font, color: ink });
+            y1 -= 18;
+          });
+          y1 -= 12;
+          drawToc(p1, y1, ITEMS.slice(0, 26));
+          drawFooter(p1, 1, totalPages);
+
+          const p2 = out.addPage([A4_W, A4_H]);
+          const y2 = drawHeader(p2) - 8;
+          const afterToc = drawToc(p2, y2, ITEMS.slice(26));
+          const sigY = Math.max(78, afterToc - 64);
+          [[55, "Faculty Signature", fac.name], [225, "Head of Department", `Dept. of ${c.dept}`], [395, "Dean Academics", "Dr. Mohammed Abdul Bari"]].forEach(([sx, role, sub]) => {
+            p2.drawLine({ start: { x: sx, y: sigY + 14 }, end: { x: sx + 140, y: sigY + 14 }, thickness: 0.7 });
+            p2.drawText(safe(role), { x: sx + 16, y: sigY, size: 9, font: bold, color: navy });
+            p2.drawText(safe(sub), { x: sx + 12, y: sigY - 12, size: 7.5, font, color: muted });
+          });
+          drawFooter(p2, 2, totalPages);
+
+          if (appendix.getPageCount() > 0) {
+            const appBytes = await appendix.save();
+            const appDoc = await PDFDocument.load(appBytes);
+            const appCopied = await out.copyPages(appDoc, appDoc.getPageIndices());
+            appCopied.forEach((p, idx) => {
+              drawFooter(p, idx + 3, totalPages);
+              out.addPage(p);
+            });
+          }
+
+          const pdfBytes = await out.save();
+          const blob = new Blob([pdfBytes], { type: "application/pdf" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = `ISLEC_${c.code}_${c.dept.replace(/\s+/g,"_")}_Course_File.pdf`;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          toast(`Exported ${totalPages}-page PDF Binder!`);
+        } catch (err) {
+          console.error(err);
+          toast("PDF export error — try Print / Save PDF");
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = "Download Full PDF Binder"; }
+        }
+      }
+
+      function render() {
+        renderChrome();
+        const el = document.getElementById("mainContent");
+        if (view === "courses") el.innerHTML = renderCourses();
+        else if (view === "editor") el.innerHTML = renderEditor();
+        else if (view === "format") el.innerHTML = renderFormat();
+        else if (view === "profile") el.innerHTML = renderProfile();
+
+        el.querySelectorAll("[data-branch]").forEach((b) => b.addEventListener("click", () => { branchFilter = b.dataset.branch; render(); }));
+        const addCourseBtn = document.getElementById("addCourseBtn");
+        if (addCourseBtn) addCourseBtn.addEventListener("click", () => document.getElementById("addCourseModal").classList.add("open"));
+        const resetBtn = document.getElementById("resetDemoBtn");
+        if (resetBtn) resetBtn.addEventListener("click", async () => {
+          if (!confirm("Reset all demo data and delete locally uploaded files?")) return;
+          await idbClearAll();
+          localStorage.removeItem(DATA_KEY);
+          data = seedData();
+          data.courses.forEach(ensureCourseExtras);
+          branchFilter = "ALL";
+          activeCourseId = myCourses()[0]?.id || null;
+          toast("Demo data reset");
+          render();
+        });
+        el.querySelectorAll("[data-upload]").forEach((b) => b.addEventListener("click", () => {
+          activeCourseId = b.dataset.upload;
+          const cr = activeCourse();
+          const fl = ITEMS.find(([s]) => cr.items[s].status === "flagged");
+          const pendFile = ITEMS.find(([s, , , t]) => t === "file" && cr.items[s].status === "pending");
+          activeSno = fl ? fl[0] : pendFile ? pendFile[0] : 9;
+          wsPane = "editor";
+          view = "editor";
+          render();
+        }));
+        el.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
+          activeCourseId = b.dataset.open;
+          const cr = activeCourse();
+          const fl = ITEMS.find(([s]) => cr.items[s].status === "flagged");
+          activeSno = fl ? fl[0] : 9;
+          wsPane = "editor";
+          view = "editor";
+          render();
+        }));
+        el.querySelectorAll("[data-fmt]").forEach((b) => b.addEventListener("click", () => { activeCourseId = b.dataset.fmt; view = "format"; render(); }));
+        el.querySelectorAll("[data-pane]").forEach((b) => b.addEventListener("click", () => { wsPane = b.dataset.pane; render(); }));
+        el.querySelectorAll("[data-sno]").forEach((b) => b.addEventListener("click", () => { activeSno = Number(b.dataset.sno); wsPane = "editor"; render(); }));
+
+        const c = activeCourse();
+        if (c) ensureCourseExtras(c);
+
+        // Structured editor events (#10 COs, #11 CO-PO, #17 Lesson Plan, #37 Learners, #40 Remedial)
+        el.querySelectorAll("[data-st-tbl]").forEach((inp) => {
+          const ev = inp.tagName === "SELECT" ? "change" : "input";
+          inp.addEventListener(ev, () => {
+            const tbl = inp.dataset.stTbl;
+            const idx = Number(inp.dataset.idx);
+            c.structured[tbl][idx][inp.dataset.k] = inp.value;
+          });
+        });
+        el.querySelectorAll("[data-st-del]").forEach((b) => b.addEventListener("click", () => {
+          const tbl = b.dataset.stDel;
+          c.structured[tbl].splice(Number(b.dataset.idx), 1);
+          save(); render();
+        }));
+        el.querySelectorAll("[data-st-add]").forEach((b) => b.addEventListener("click", () => {
+          const tbl = b.dataset.stAdd;
+          if (tbl === "cos") c.structured.cos.push({ co: `CO${c.structured.cos.length + 1}`, stmt: "", btl: "BTL2" });
+          else if (tbl === "lessonPlan") c.structured.lessonPlan.push({ unit: "Unit 1", topic: "", date: "", method: "PPT / Lecture", btl: "BTL2", co: "CO1" });
+          else if (tbl === "learners") c.structured.learners.push({ roll: "", name: "", marks: "", cat: "Weak" });
+          else if (tbl === "remedial") c.structured.remedial.push({ date: "", day: "Tue", period: "14:20–15:20", attended: "0", mode: "Theory" });
+          save(); render();
+        }));
+        el.querySelectorAll("[data-copo-co]").forEach((b) => b.addEventListener("click", () => {
+          const co = b.dataset.copoCo, po = b.dataset.copoPo;
+          if (!c.structured.copo[co]) c.structured.copo[co] = {};
+          const cur = Number(c.structured.copo[co][po] || 0);
+          c.structured.copo[co][po] = (cur + 1) % 4;
+          save(); render();
+        }));
+        el.querySelectorAll("[data-st-save]").forEach((b) => b.addEventListener("click", () => {
+          c.items[activeSno].status = "done";
+          c.items[activeSno].note = "";
+          c.items[activeSno].v++;
+          addLog(c, `Saved structured table for #${activeSno}`);
+          save(); toast(`Saved #${activeSno} table`); render();
+        }));
+
+        // Version history actions
+        el.querySelectorAll("[data-ver-prev]").forEach((b) => b.addEventListener("click", () => previewStoredFile(c, Number(b.dataset.verSno), Number(b.dataset.verPrev))));
+        el.querySelectorAll("[data-ver-dl]").forEach((b) => b.addEventListener("click", () => downloadStoredFile(c, Number(b.dataset.verSno), Number(b.dataset.verDl))));
+        el.querySelectorAll("[data-ver-del]").forEach((b) => b.addEventListener("click", async () => {
+          const sn = Number(b.dataset.verSno), vn = Number(b.dataset.verDel);
+          const it = c.items[sn];
+          const idx = (it.versions || []).findIndex((x) => x.v === vn);
+          if (idx === -1) return;
+          const [removed] = it.versions.splice(idx, 1);
+          if (removed.key) { try { await idbDeleteFile(removed.key); } catch {} }
+          const last = it.versions[it.versions.length - 1];
+          it.fileName = last ? `${last.name} (${last.sizeLabel})` : "";
+          if (!last && !it.val) it.status = "pending";
+          addLog(c, `Deleted v${vn} from #${sn}`);
+          save(); toast(`Deleted v${vn}`); render();
+        }));
+
+        async function attachFile(file) {
+          if (!file) return;
+          const maxBytes = 20 * 1024 * 1024;
+          if (file.size > maxBytes) { toast("File exceeds 20 MB limit"); return; }
+          const it = c.items[activeSno];
+          const nextV = (it.versions && it.versions.length ? Math.max(...it.versions.map((x) => x.v)) : 0) + 1;
+          const key = `${c.id}:${activeSno}:v${nextV}`;
+          const sizeLabel = fmtBytes(file.size);
+          try {
+            await idbPutFile({ key, name: file.name, type: file.type, size: file.size, blob: file, at: nowStamp() });
+          } catch (err) {
+            toast("Browser storage full — could not save file bytes");
+            return;
+          }
+          it.versions.push({ v: nextV, name: file.name, sizeLabel, key, demo: false, at: nowStamp() });
+          it.fileName = `${file.name} (${sizeLabel})`;
+          it.status = "done";
+          it.note = "";
+          it.v = nextV;
+          addLog(c, `Uploaded ${file.name} (v${nextV}) to #${activeSno}`);
+          save();
+          toast(`Uploaded ${file.name} (v${nextV}) — saved!`);
+          render();
+        }
+        const fInp = document.getElementById("fileInp");
+        if (fInp) fInp.addEventListener("change", (e) => attachFile(e.target.files[0]));
+        const uZone = document.getElementById("uploadZone");
+        if (uZone) {
+          ["dragenter", "dragover"].forEach((ev) => uZone.addEventListener(ev, (e) => { e.preventDefault(); uZone.classList.add("drag"); }));
+          ["dragleave", "drop"].forEach((ev) => uZone.addEventListener(ev, (e) => { e.preventDefault(); uZone.classList.remove("drag"); }));
+          uZone.addEventListener("drop", (e) => attachFile(e.dataTransfer && e.dataTransfer.files[0]));
+        }
+
+        const sBtn = document.getElementById("saveItemBtn");
+        if (sBtn) sBtn.addEventListener("click", () => {
+          const valEl = document.getElementById("itemVal");
+          const val = valEl ? valEl.value.trim() : "";
+          if (!val && !c.items[activeSno].fileName) { toast("Add text, link, or upload a file first"); return; }
+          c.items[activeSno].val = val;
+          c.items[activeSno].status = "done";
+          c.items[activeSno].note = "";
+          c.items[activeSno].v++;
+          addLog(c, `Saved notes/link for #${activeSno}`);
+          save();
+          toast(`Saved item #${activeSno}`);
+          render();
+        });
+
+        const naBtn = document.getElementById("naBtn");
+        if (naBtn) naBtn.addEventListener("click", () => {
+          const r = document.getElementById("naInp").value.trim();
+          if (!r) { toast("Enter a justification reason first"); return; }
+          c.items[activeSno].naReason = r;
+          c.items[activeSno].status = "na_pending";
+          addLog(c, `Requested N/A for #${activeSno}`);
+          save();
+          toast(`Requested N/A for #${activeSno}`);
+          render();
+        });
+
+        const subBtn = document.getElementById("submitHodBtn");
+        if (subBtn) subBtn.addEventListener("click", () => {
+          c.status = "Submitted";
+          addLog(c, `Submitted ${c.code} to ${c.dept} HoD`);
+          save();
+          toast(`${c.code} submitted to ${c.dept} HoD`);
+          render();
+        });
+
+        const bEdit = document.getElementById("backToEdit");
+        if (bEdit) bEdit.addEventListener("click", () => { view = "editor"; render(); });
+        const pBtn = document.getElementById("printFormatBtn");
+        if (pBtn) pBtn.addEventListener("click", () => window.print());
+        const dBtn = document.getElementById("downloadFormatBtn");
+        if (dBtn) dBtn.addEventListener("click", () => downloadFormat(c));
+        const bindBtn = document.getElementById("downloadBinderBtn");
+        if (bindBtn) bindBtn.addEventListener("click", () => generatePdfBinder(c));
+      }
+
+      function showApp(key) {
+        facKey = key;
+        branchFilter = "ALL";
+        const first = myCourses()[0];
+        activeCourseId = first ? first.id : null;
+        view = "courses";
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appShell").classList.add("open");
+        render();
+      }
+      function showLogin() {
+        localStorage.removeItem(SESSION_KEY);
+        facKey = null;
+        document.getElementById("appShell").classList.remove("open");
+        document.getElementById("loginErr").classList.remove("show");
+        document.getElementById("loginForm").reset();
+        document.getElementById("loginScreen").classList.remove("hidden");
+        document.getElementById("loginId").focus();
+      }
+
+      document.getElementById("pwToggle").addEventListener("click", () => {
+        const i = document.getElementById("loginPw");
+        const b = document.getElementById("pwToggle");
+        const show = i.type === "password";
+        i.type = show ? "text" : "password";
+        b.textContent = show ? "Hide" : "Show";
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("loginId").value.trim().toLowerCase();
+        const pw = document.getElementById("loginPw").value;
+        const acct = ACCOUNTS[id];
+        if (!acct || acct.pw !== pw) {
+          document.getElementById("loginErr").classList.add("show");
+          return;
+        }
+        document.getElementById("loginErr").classList.remove("show");
+        localStorage.setItem(SESSION_KEY, acct.facultyKey);
+        showApp(acct.facultyKey);
+      });
+
+      document.getElementById("signOutBtn").addEventListener("click", () => { localStorage.removeItem("islec_portal_session"); window.location.href = "index.html"; });
+      document.getElementById("previewCloseBtn").addEventListener("click", closePreviewModal);
+      document.getElementById("previewModal").addEventListener("click", (e) => { if (e.target.id === "previewModal") closePreviewModal(); });
+      const closeAddModal = () => document.getElementById("addCourseModal").classList.remove("open");
+      document.getElementById("addCourseCloseBtn").addEventListener("click", closeAddModal);
+      document.getElementById("addCourseCancelBtn").addEventListener("click", closeAddModal);
+      document.getElementById("addCourseModal").addEventListener("click", (e) => { if (e.target.id === "addCourseModal") closeAddModal(); });
+      document.getElementById("addCourseForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const dept = document.getElementById("ncDept").value;
+        const code = document.getElementById("ncCode").value.trim().toUpperCase();
+        const name = document.getElementById("ncName").value.trim();
+        const yearSem = document.getElementById("ncYearSem").value.trim();
+        const section = document.getElementById("ncSec").value.trim();
+        const ay = document.getElementById("ncAy").value.trim();
+        if (!code || !name) return;
+        const id = "c_" + Date.now();
+        const newCourse = {
+          id, owner: facKey, code, name, dept, yearSem, section, ay,
+          status: "In Progress",
+          items: buildItemState(0),
+          structured: defaultStructured(code),
+          log: [{ text: `Created Course File (${dept})`, at: nowStamp(), by: FACULTY[facKey].name }]
+        };
+        data.courses.unshift(newCourse);
+        branchFilter = "ALL";
+        activeCourseId = id;
+        activeSno = 9;
+        save();
+        e.target.reset();
+        document.getElementById("ncYearSem").value = "III Year / V Sem";
+        document.getElementById("ncSec").value = "Sec A";
+        document.getElementById("ncAy").value = "2025–26";
+        closeAddModal();
+        toast(`Created ${code} (${dept}) — ready to upload!`);
+        view = "editor";
+        render();
+      });
+      document.getElementById("menuBtn").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.add("open");
+        document.getElementById("sideBackdrop").classList.add("open");
+      });
+      document.getElementById("sideCloseBtn").addEventListener("click", closeMenu);
+      document.getElementById("sideBackdrop").addEventListener("click", closeMenu);
+      document.querySelectorAll("[data-bnav]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.bnav; render(); }));
+
+      const _sess = JSON.parse(localStorage.getItem("islec_portal_session") || "null");
+      if (!_sess || _sess.role !== "faculty" || !FACULTY[_sess.facultyKey]) { window.location.replace("index.html"); return; }
+      showApp(_sess.facultyKey);
+    })();
+  </script>
+</body>
+</html>

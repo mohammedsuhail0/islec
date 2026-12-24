@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
+  <link rel="stylesheet" href="./erp.css" />
   <style>
     :root {
       --navy: #111a5a;
@@ -560,6 +561,7 @@
   </div>
 
   <script src="./erp-store.js"></script>
+  <script src="./erp-ui.js"></script>
   <script>
     (function () {
       const PO_COLS = ERP.PO_COLS;
@@ -953,7 +955,16 @@
                   </span>
                 </div>
                 <div class="panel-body">
-                  ${it.note ? `<div class="alert-box red"><strong>HoD / DQAC Correction Note:</strong> ${esc(it.note)}</div>` : ""}
+                  ${it.comments && it.comments.length ? `
+                    <div style="margin-bottom:14px;">
+                      <strong style="font-size:12px;color:var(--navy);display:block;margin-bottom:6px;">Reviewer Feedback Thread (${it.comments.length})</strong>
+                      ${ERPUI.renderCommentsHtml(it.comments)}
+                      ${!locked ? `
+                        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                          <input id="facReplyInp" style="flex:1;min-width:180px;min-height:36px;border:1px solid var(--border-strong);border-radius:7px;padding:6px 10px;font-size:12.5px;" placeholder="Reply to reviewer (e.g. Uploaded corrected v2)..." />
+                          <button type="button" class="btn btn-sm btn-primary" id="facReplyBtn">Reply</button>
+                        </div>` : ""}
+                    </div>` : (it.note ? `<div class="alert-box red"><strong>HoD / DQAC Correction Note:</strong> ${esc(it.note)}</div>` : "")}
                   ${it.naReason ? `<div class="alert-box copper"><strong>N/A Justification submitted:</strong> ${esc(it.naReason)} (awaiting HoD approval)</div>` : ""}
 
                   ${isMaster ? `
@@ -1533,13 +1544,18 @@
             toast("Browser storage full — could not save file bytes");
             return;
           }
+          const wasFlagged = it.status === "flagged";
           it.versions.push({ v: nextV, name: file.name, sizeLabel, key, demo: false, at: nowStamp() });
           it.fileName = `${file.name} (${sizeLabel})`;
           it.status = "done";
           it.note = "";
           it.v = nextV;
-          addLog(c, `Uploaded ${file.name} (v${nextV}) to #${activeSno}`);
-          save();
+          if (wasFlagged) {
+            ERP.addItemComment(db, c, activeSno, facObj().name, "Faculty", `Uploaded updated proof ${file.name} (v${nextV}).`, "resolved");
+          } else {
+            addLog(c, `Uploaded ${file.name} (v${nextV}) to #${activeSno}`);
+            save();
+          }
           toast(`Uploaded ${file.name} (v${nextV}) — saved!`);
           render();
         }
@@ -1576,6 +1592,16 @@
           addLog(c, `Requested N/A for #${activeSno}`);
           save();
           toast(`Requested N/A for #${activeSno}`);
+          render();
+        });
+
+        const repBtn = document.getElementById("facReplyBtn");
+        if (repBtn) repBtn.addEventListener("click", () => {
+          const inp = document.getElementById("facReplyInp");
+          const txt = inp ? inp.value.trim() : "";
+          if (!txt) { toast("Write a reply first"); return; }
+          ERP.addItemComment(db, c, activeSno, facObj().name, "Faculty", txt, "reply");
+          toast("Reply posted");
           render();
         });
 

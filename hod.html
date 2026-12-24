@@ -223,7 +223,7 @@
         </div>`;
         const body = dwTab === "format"
           ? ERP.buildFormatHtml(db, c)
-          : ERPUI.renderItemsInspector(c, { canFlag: !db.semesterLocked, canApproveNa: !db.semesterLocked, notify: toast });
+          : ERPUI.renderItemsInspector(c, { canComment: !db.semesterLocked, canFlag: !db.semesterLocked, canApproveNa: !db.semesterLocked, notify: toast });
         document.getElementById("dwB").innerHTML = tabs + body;
         document.getElementById("dwF").innerHTML = `${ERP.badge(c.status)}<div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-danger btn-sm" id="retBtn" ${db.semesterLocked ? "disabled" : ""}>Return for correction</button>
@@ -250,13 +250,15 @@
         };
         if (dwTab === "items") {
           ERPUI.bindItemsInspector(document.getElementById("dwB"), c, {
+            canComment: !db.semesterLocked,
+            canFlag: !db.semesterLocked,
+            canApproveNa: !db.semesterLocked,
             notify: toast,
-            onFlag: (sno, note) => {
-              c.items[sno].status = "flagged";
-              c.items[sno].note = note;
-              c.status = "Correction Required";
-              ERP.logEvent(db, s.name, `HoD ${dept}`, `Flagged ${c.code} #${sno}: ${note}`, c);
-              ERP.saveDb(db); toast(`Flagged #${sno}`); openDrawer(id); render();
+            onRerender: () => openDrawer(id),
+            onSubmitComment: (sno, type, text) => {
+              ERP.addItemComment(db, c, sno, s.name, `HoD ${dept}`, text, type);
+              toast(type === "flag" ? `Marked #${sno} wrong & notified faculty` : `Comment posted on #${sno}`);
+              openDrawer(id); render();
             },
             onNaDecision: (sno, ok) => handleNa(`${c.id}:${sno}`, ok)
           });

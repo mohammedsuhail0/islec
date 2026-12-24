@@ -125,17 +125,20 @@
         document.getElementById("dwB").innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
           <div style="display:flex;gap:6px;"><button class="btn btn-sm ${dwTab === "items" ? "btn-primary" : ""}" id="tItems">46 Items &amp; Files</button><button class="btn btn-sm ${dwTab === "format" ? "btn-primary" : ""}" id="tFmt">Exact Format / PDF</button></div>
           <button class="btn btn-sm" id="prBtn">Print / PDF</button></div>` +
-          (dwTab === "format" ? ERP.buildFormatHtml(db, c) : ERPUI.renderItemsInspector(c, { canFlag: !db.semesterLocked, canApproveNa: false, notify: toast }));
+          (dwTab === "format" ? ERP.buildFormatHtml(db, c) : ERPUI.renderItemsInspector(c, { canComment: !db.semesterLocked, canFlag: !db.semesterLocked, canApproveNa: false, notify: toast }));
         document.getElementById("dwF").innerHTML = `${ERP.badge(c.status)}<span style="font-size:12px;color:var(--muted)">IQAC flags notify faculty &amp; HoD</span>`;
         document.getElementById("tItems").onclick = () => { dwTab = "items"; openDrawer(id); };
         document.getElementById("tFmt").onclick = () => { dwTab = "format"; openDrawer(id); };
         document.getElementById("prBtn").onclick = () => { dwTab = "format"; openDrawer(id); setTimeout(() => window.print(), 80); };
         if (dwTab === "items") ERPUI.bindItemsInspector(document.getElementById("dwB"), c, {
+          canComment: !db.semesterLocked,
+          canFlag: !db.semesterLocked,
           notify: toast,
-          onFlag: (sno, note) => {
-            c.items[sno].status = "flagged"; c.items[sno].note = `[IQAC] ${note}`; c.status = "Correction Required";
-            ERP.logEvent(db, s.name, "IQAC", `Flagged ${c.code} #${sno}: ${note}`, c);
-            ERP.saveDb(db); toast(`Flagged #${sno}`); openDrawer(id); render();
+          onRerender: () => openDrawer(id),
+          onSubmitComment: (sno, type, text) => {
+            ERP.addItemComment(db, c, sno, s.name, "IQAC / NBA", text, type);
+            toast(type === "flag" ? `Marked #${sno} wrong & flagged` : `Comment posted on #${sno}`);
+            openDrawer(id); render();
           }
         });
         document.getElementById("drawer").classList.add("open");

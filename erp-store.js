@@ -329,9 +329,36 @@
     if (c.dqac === undefined) c.dqac = "";
     if (!c.source) c.source = "Portal";
     ITEMS.forEach(([s]) => {
-      if (!c.items[s]) c.items[s] = { status: "pending", val: "", fileName: "", versions: [], note: "", naReason: "", v: 1 };
+      if (!c.items[s]) c.items[s] = { status: "pending", val: "", fileName: "", versions: [], note: "", comments: [], naReason: "", v: 1 };
       if (!c.items[s].versions) c.items[s].versions = [];
+      if (!c.items[s].comments) {
+        c.items[s].comments = c.items[s].note
+          ? [{ by: "HoD / DQAC", role: "Reviewer", text: c.items[s].note, type: "flag", at: "Previous review" }]
+          : [];
+      }
     });
+  }
+
+  function addItemComment(db, c, sno, actorName, actorRole, text, type) {
+    ensureCourse(c);
+    const it = c.items[sno];
+    const clean = String(text || "").trim();
+    if (!clean) return false;
+    it.comments.push({ by: actorName, role: actorRole, text: clean, type: type || "comment", at: nowStamp() });
+    if (type === "flag") {
+      it.status = "flagged";
+      it.note = clean;
+      c.status = "Correction Required";
+      logEvent(db, actorName, actorRole, `Flagged ${c.code} #${sno} as wrong: ${clean}`, c);
+    } else if (type === "reply") {
+      logEvent(db, actorName, actorRole, `Replied on ${c.code} #${sno}: ${clean}`, c);
+    } else if (type === "resolved") {
+      logEvent(db, actorName, actorRole, `Resolved #${sno} on ${c.code}: ${clean}`, c);
+    } else {
+      logEvent(db, actorName, actorRole, `Commented on ${c.code} #${sno}: ${clean}`, c);
+    }
+    saveDb(db);
+    return true;
   }
 
   function nowStamp() {
@@ -571,7 +598,7 @@
     DEPTS, DEPT_CODES, PO_COLS, ITEMS, GROUPS, UPLOAD_HINTS,
     ROLE_PAGE, ROLE_LABEL,
     buildItemState, defaultStructured, ensureCourse,
-    loadDb, saveDb, resetAll, logEvent, getUser,
+    loadDb, saveDb, resetAll, logEvent, addItemComment, getUser,
     authenticate, getSession, requireRole, logout,
     courseStats, deptStats, esc, fmtBytes, nowStamp, badge,
     putFile, getFile, deleteFile, clearFiles, downloadUploadedFile,

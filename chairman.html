@@ -117,7 +117,7 @@
       let statusFilter = "ALL";
       let roleFilter = "ALL";
       let searchQ = "";
-      let dwTab = "format";
+      let dwTab = "items";
 
       document.getElementById("mark").innerHTML = ERPUI.buildLogoMark();
       document.getElementById("sideName").textContent = s.name;
@@ -302,7 +302,7 @@
           <div style="display:flex;gap:6px;"><button class="btn btn-sm ${dwTab === "format" ? "btn-primary" : ""}" id="tFmt">Exact Format / PDF</button><button class="btn btn-sm ${dwTab === "items" ? "btn-primary" : ""}" id="tItems">46 Items &amp; Files</button></div>
           <div style="display:flex;gap:6px;"><button class="btn btn-sm" id="prBtn">Print / PDF</button><button class="btn btn-sm" id="dlBtn">Download HTML</button></div>
         </div>`;
-        const body = dwTab === "format" ? ERP.buildFormatHtml(db, c) : ERPUI.renderItemsInspector(c, { canFlag: false, canApproveNa: false, notify: toast });
+        const body = dwTab === "format" ? ERP.buildFormatHtml(db, c) : ERPUI.renderItemsInspector(c, { canComment: !db.semesterLocked, canFlag: !db.semesterLocked, canApproveNa: !db.semesterLocked, notify: toast });
         document.getElementById("dwB").innerHTML = bar + body;
         document.getElementById("dwF").innerHTML = `${ERP.badge(c.status)}<button class="btn ${c.status === "Locked" ? "btn-primary" : "btn-copper"} btn-sm" id="lockFileBtn">${c.status === "Locked" ? "Unlock File" : "Lock Final File"}</button>`;
         document.getElementById("tFmt").onclick = () => { dwTab = "format"; openDrawer(id); };
@@ -314,7 +314,25 @@
           ERP.logEvent(db, s.name, "Chairman", `${c.status} ${c.code}.`, c);
           ERP.saveDb(db); toast(`${c.code} ${c.status}`); openDrawer(id); render();
         };
-        if (dwTab === "items") ERPUI.bindItemsInspector(document.getElementById("dwB"), c, { notify: toast });
+        if (dwTab === "items") {
+          ERPUI.bindItemsInspector(document.getElementById("dwB"), c, {
+            canComment: !db.semesterLocked,
+            canFlag: !db.semesterLocked,
+            canApproveNa: !db.semesterLocked,
+            notify: toast,
+            onRerender: () => openDrawer(id),
+            onSubmitComment: (sno, type, text) => {
+              ERP.addItemComment(db, c, sno, s.name, "Chairman", text, type);
+              toast(type === "flag" ? `Marked #${sno} wrong & flagged` : `Comment posted on #${sno}`);
+              openDrawer(id); render();
+            },
+            onNaDecision: (sno, ok) => {
+              c.items[sno].status = ok ? "na_approved" : "pending";
+              ERP.logEvent(db, s.name, "Chairman", `${ok ? "Approved" : "Rejected"} N/A for ${c.code} #${sno}.`, c);
+              ERP.saveDb(db); toast(`${ok ? "Approved" : "Rejected"} N/A`); openDrawer(id); render();
+            }
+          });
+        }
         document.getElementById("drawer").classList.add("open");
       }
 

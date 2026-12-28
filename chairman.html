@@ -180,6 +180,14 @@
               <div class="panel"><div class="panel-head"><h2>Recent College Activity</h2></div><div class="panel-body">
                 ${db.audit.slice(0, 7).map((a) => `<div class="audit-row"><div><strong>${ERP.esc(a.actor)}</strong> — ${ERP.esc(a.text)}</div><span style="font-size:11px;color:var(--muted);white-space:nowrap">${ERP.esc(a.time)}</span></div>`).join("")}
               </div></div>
+            </div>
+            <div class="grid-2" style="margin-top:16px">
+              <div class="panel"><div class="panel-head"><h2>Master Timetable Overlap Flags (${ERP.OVERLAP_ALERTS.length})</h2><span class="badge b-copper">Review</span></div><div class="panel-body" style="max-height:280px;overflow:auto">
+                ${ERP.OVERLAP_ALERTS.map((o) => `<div class="audit-row"><div><strong>${ERP.esc(o.day)} ${ERP.esc(o.period)}</strong> — ${ERP.esc(o.faculty)}<br /><span style="font-size:11.5px;color:var(--muted)">${ERP.esc(o.details)}</span></div><span class="badge b-amber" style="white-space:nowrap">${ERP.esc(o.note)}</span></div>`).join("")}
+              </div></div>
+              <div class="panel"><div class="panel-head"><h2>Pending Data Gaps (${ERP.DATA_GAPS.length})</h2></div><div class="panel-body">
+                <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.65;color:var(--muted)">${ERP.DATA_GAPS.map((g) => `<li>${ERP.esc(g)}</li>`).join("")}</ul>
+              </div></div>
             </div>`;
           document.getElementById("lockSem").onclick = toggleSemLock;
           document.getElementById("goUsers").onclick = () => { view = "users"; render(); };

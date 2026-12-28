@@ -31,6 +31,8 @@
   - `64331c0` — All 7 PRD roles + shared live store + 22 user IDs + cross-branch routing
   - `470ad3c` — Added `ARCHITECTURE.md`
   - `7e93c8e` — Proof viewer filters (`All`, `Uploaded Proofs`, `Flagged / Comments`), inline preview review bar, threaded comments, Faculty replies
+  - `630c67d` — Added `PROJECT_CONTEXT.md`
+  - *(next)* — Loaded real Even Sem 2026–27 timetable data from `C:\Users\Lenovo\Downloads\erp_data` (23 files: 21 PDFs + 2 IT JPEGs) into `erp-store.js` (`DB_KEY v2`), 54 users, 148 courses, 36 cross-branch assignments, 15 overlap alerts, 7 data gaps
 - **Note:** Static Vercel hosting (`vercel.json` has `cleanUrls: false`). Prototype uses `localStorage` + `IndexedDB` — live sync works across all 7 roles **within the same browser/device only** until production backend (Postgres + S3/R2 + server auth) is built.
 
 ---
@@ -40,7 +42,7 @@
 | File | Purpose |
 |---|---|
 | `index.html` | Minimal ID + Password login (`Show`/`Hide`), routes by role |
-| `erp-store.js` | Single source of truth: constants, 7 depts, 46 items, 22 users, 16 courses, `localStorage` + `IndexedDB`, auth, comments, print/HTML export, CSV |
+| `erp-store.js` | Single source of truth: constants, 7 depts, 46 items, 54 users (12 admin/HoD + 42 real faculty), 148 courses (144 Even Sem 2026–27 + 4 AY 2024–25 IT `.docx`), 15 overlap alerts, 7 data gaps, `localStorage` + `IndexedDB`, auth, comments, print/HTML export, CSV |
 | `erp-ui.js` | Shared proof preview modal + inline comment/flag bar, 46-item inspector with 3 filter pills, threaded comments UI |
 | `erp.css` | Shared responsive navy/copper design system |
 | `faculty.html` | Multi-branch teaching (`Home` vs `Other Branch`), `+ Add Subject`, versioned real uploads (`v1, v2...`, max 20 MB), inline preview, editors (`#10, #11, #17, #37, #40`), feedback thread + Reply, HTML export + `Download Full PDF Binder` (`pdf-lib`) |
@@ -54,44 +56,27 @@
 | `vercel.json` | Static config (`cleanUrls: false`, security headers) |
 
 **Browser Storage Keys (`erp-store.js`):**
-- `DB_KEY = "islec_erp_db_v1"` — **bump to `islec_erp_db_v2` when replacing demo data with real college data** so browsers load fresh data automatically.
+- `DB_KEY = "islec_erp_db_v2"` (~902.8 KB serialized; bumped from `v1` when real 2026–27 Even Sem timetable data was loaded).
 - `SESSION_KEY = "islec_portal_session"`
 - `IDB_NAME = "islec_erp_files_v1"` (object store: `"files"`) — real uploaded file bytes (`Blob`, MIME, size, version).
 
 ---
 
-## 4. Roles, Departments & Demo Login IDs
+## 4. Roles, Departments & Login IDs (54 Users)
 
-- **Default demo password (all 22 accounts):** `ISLEC@2026` (email aliases also work; full display name does **not** match login ID).
-- **7 Departments:** `IT`, `CSE`, `AI & DS`, `ECE`, `ME`, `CIVIL`, `MBA`.
+- **Default demo password (all 54 accounts):** `ISLEC@2026` (email aliases also work; full display name does **not** match login ID).
+- **7 Departments:** `IT` (22), `CSE` (57), `AI & DS` (36), `ECE` (18), `CIVIL` (15), `ME` (0 — pending), `MBA` (0 — pending). **Total = 148 courses** (`144` Even Sem 2026–27 w.e.f. `28-12-2026` + `4` legacy AY 2024–25 IT `.docx`), including **36 cross-branch assignments**.
 - **Cross-branch rule:** `course.ownerId` = Faculty edit ownership; `course.dept` = target HoD approval route (never `faculty.home_dept`).
+- **Admin / HoD IDs (12):** `chairman`, `dean` (**Dr. Mohammed Abdul Bari**), `principal` *(name pending)*, `iqac` *(name pending)*, `auditor`, `hod.it`, `hod.cse`, `hod.aids`, `hod.ece`, `hod.me`, `hod.civil`, `hod.mba`.
+- **Real Faculty IDs (42 — full directory live in Chairman → Users & Role IDs):**
+  - `IT`: `ahad.it`, `mujeeb.it`, `sufia.it`, `sarmast.it`, `suryamukhi.it`, `asadullah.it`, `shoaib.it`, `javeed.it` *(2024–25 docs)*
+  - `CSE`: `anita.it`, `zainlabuddin.cse`, `nikath.cse`, `jameel.cse`, `rahmath.cse`, `wahab.cse`, `rehan.cse`, `nausheen.cse`, `heena.cse`, `harindar.cse`, `ijteba.cse`, `abrar.cse`, `ayesha.cse`, `mahmood.cse`, `rana.mt`
+  - `AI & DS`: `abbad.aids`, `diwakar.aids`, `huma.aids`, `shagufta.aids`, `shahnoor.aids`, `safiuddin.aids`
+  - `ECE`: `ahsan.ece`, `azeem.ece`, `narjis.ece`, `suresh.ece`, `samreen.ece`, `abdullah.ece`, `juveria.ece`, `zafar.ece`
+  - `CIVIL`: `shakeeb.civil`, `ishaq.civil`, `nanchari.civil`, `ahmed.civil`
+  - `MBA/H&S`: `abbas.mba` *(kept strictly separate from `abbad.aids`!)*
 
-| ID | Role | Portal | Dept | Name (placeholder except Dean) | Email |
-|---|---|---|---|---|---|
-| `chairman` | Chairman (SA1) | `chairman.html` | ALL | Chairman | `chairman@islec.edu.in` |
-| `dean` | Dean Academics (SA2) | `dean.html` | ALL | **Dr. Mohammed Abdul Bari** | `dean.academics@islec.edu.in` |
-| `principal` | Principal | `principal.html` | ALL | Dr. Masood Ahmed | `principal@islec.edu.in` |
-| `iqac` | IQAC / NBA | `iqac.html` | ALL | Dr. Farhana Begum | `iqac@islec.edu.in` |
-| `auditor` | Auditor (Read-Only) | `auditor.html` | ALL | External NBA Auditor | `auditor@islec.edu.in` |
-| `hod.it` | HoD | `hod.html` | IT | Dr. S. Prakash Rao | `hod.it@islec.edu.in` |
-| `hod.cse` | HoD | `hod.html` | CSE | Dr. K. Anitha Reddy | `hod.cse@islec.edu.in` |
-| `hod.aids` | HoD | `hod.html` | AI & DS | Dr. M. A. Rasheed | `hod.aids@islec.edu.in` |
-| `hod.ece` | HoD | `hod.html` | ECE | Dr. R. Venkatesh | `hod.ece@islec.edu.in` |
-| `hod.me` | HoD | `hod.html` | ME | Dr. S. K. Mahmood | `hod.me@islec.edu.in` |
-| `hod.civil` | HoD | `hod.html` | CIVIL | Dr. N. Srinivas | `hod.civil@islec.edu.in` |
-| `hod.mba` | HoD | `hod.html` | MBA | Dr. Z. Fatima | `hod.mba@islec.edu.in` |
-| `ahad.it` | Faculty | `faculty.html` | IT | Dr. Abdul Ahad Afroz | `ahad@islec.edu.in` |
-| `javeed.it` | Faculty | `faculty.html` | IT | Mr. Mohammed Javeed | `javeed@islec.edu.in` |
-| `anita.it` | Faculty | `faculty.html` | IT | T Anita | `anita@islec.edu.in` |
-| `imran.cse` | Faculty | `faculty.html` | CSE | Dr. Syed Imran | `syed.imran@islec.edu.in` |
-| `arvind.cse` | Faculty | `faculty.html` | CSE | Mr. Arvind Kumar | `arvind@islec.edu.in` |
-| `ravi.ece` | Faculty | `faculty.html` | ECE | Mr. Ravi Kumar G | `ravi@islec.edu.in` |
-| `ayesha.aids` | Faculty | `faculty.html` | AI & DS | Ms. Ayesha Siddiqua | `ayesha@islec.edu.in` |
-| `irfan.me` | Faculty | `faculty.html` | ME | Mr. Irfan Khan | `irfan@islec.edu.in` |
-| `ramesh.civil` | Faculty | `faculty.html` | CIVIL | Mr. Ramesh Babu | `ramesh@islec.edu.in` |
-| `sana.mba` | Faculty | `faculty.html` | MBA | Ms. Sana Parveen | `sana@islec.edu.in` |
-
-*(Seeded with 16 demo courses across all 7 branches, including cross-branch assignments such as `ahad.it` → `CS405PC` (`CSE`), `AD503PE` (`AI & DS`); `javeed.it` → `EC604OE` (`ECE`); `imran.cse` → `MB205OE` (`MBA`).)*
+*(All placeholder fake faculty names removed. Unverified Principal/IQAC/HoD names marked `Name Pending` until official list arrives.)*
 
 ---
 
@@ -106,11 +91,14 @@
 
 ## 6. Pending Data & Open Decisions
 
-### Real College Data to Load Next
-- [ ] Official names, IDs, emails, and designations for Principal, IQAC Coordinator, 7 HoDs, and Faculty
-- [ ] Real subject assignments (including cross-branch teaching)
+### Real College Data Still Pending
+- [x] Even Sem 2026–27 timetables loaded for IT, CSE (II-A/B/D, III-A/B/C), AI & DS (II-A/B, III-A/B), ECE (II/III/IV), Civil (II-A/III-A)
+- [ ] **ME & MBA** department timetables + **CSE II-C** + **IV Year** for IT/CSE/AI&DS/Civil
+- [ ] Official names, emails & designations for Chairman, Principal, IQAC Coordinator, and all 7 HoDs
+- [ ] Official faculty email IDs & confirmed home departments (plus `Mr. Abbas` vs `Mr. Abbad Mohiuddin` confirmation)
+- [ ] Missing course codes: AI & DS (all), Civil (all), IT `DMTG`, CSE `DM`, and verify duplicate `ISL24PC2201EC` on ECE II Sem (EMTL vs AEC)
 - [ ] Confirm `#39` numbering (`1–46` vs `1–47` matching March 2026 PDF)
-- [ ] Dept master docs (`#5–8`, `#13` roll lists, `#15` timetables) and `#14` Academic Calendar / Almanac
+- [ ] Dept master docs (`#5–8`, `#13` roll lists) and `#14` Academic Calendar / Almanac
 - [ ] Real CO attainment `.xlsx` formula sheet (if automating calculations)
 
 ### Production Architecture Decisions (from `ARCHITECTURE.md §6`)

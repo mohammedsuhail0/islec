@@ -3,7 +3,7 @@
   "use strict";
 
   const SESSION_KEY = "islec_portal_session";
-  const DB_KEY = "islec_erp_db_v1";
+  const DB_KEY = "islec_erp_db_v2";
   const IDB_NAME = "islec_erp_files_v1";
   const IDB_STORE = "files";
   const DEFAULT_PW = "ISLEC@2026";
@@ -19,13 +19,42 @@
   ];
 
   const DEPTS = [
-    { code: "IT", name: "Information Technology", hodId: "hod.it", hodName: "Dr. S. Prakash Rao" },
-    { code: "CSE", name: "Computer Science & Engineering", hodId: "hod.cse", hodName: "Dr. K. Anitha Reddy" },
-    { code: "AI & DS", name: "Artificial Intelligence & Data Science", hodId: "hod.aids", hodName: "Dr. M. A. Rasheed" },
-    { code: "ECE", name: "Electronics & Communication Engg.", hodId: "hod.ece", hodName: "Dr. R. Venkatesh" },
-    { code: "ME", name: "Mechanical Engineering", hodId: "hod.me", hodName: "Dr. S. K. Mahmood" },
-    { code: "CIVIL", name: "Civil Engineering", hodId: "hod.civil", hodName: "Dr. N. Srinivas" },
-    { code: "MBA", name: "Master of Business Administration", hodId: "hod.mba", hodName: "Dr. Z. Fatima" }
+    { code: "IT", name: "Information Technology", hodId: "hod.it", hodName: "HoD — IT (Name Pending)" },
+    { code: "CSE", name: "Computer Science & Engineering", hodId: "hod.cse", hodName: "HoD — CSE (Name Pending)" },
+    { code: "AI & DS", name: "Artificial Intelligence & Data Science", hodId: "hod.aids", hodName: "HoD — AI & DS (Name Pending)" },
+    { code: "ECE", name: "Electronics & Communication Engg.", hodId: "hod.ece", hodName: "HoD — ECE (Name Pending)" },
+    { code: "ME", name: "Mechanical Engineering", hodId: "hod.me", hodName: "HoD — ME (Name Pending)" },
+    { code: "CIVIL", name: "Civil Engineering", hodId: "hod.civil", hodName: "HoD — Civil (Name Pending)" },
+    { code: "MBA", name: "Master of Business Administration", hodId: "hod.mba", hodName: "HoD — MBA (Name Pending)" }
+  ];
+
+  // 15 grouped faculty overlap / name-variant entries from ISLEC_Master_Timetable_II_III_Year_2026_27.pdf (Page 7)
+  const OVERLAP_ALERTS = [
+    { day: "Mon", period: "P3", faculty: "Ms. K. Nanchari", details: "IT III [DMTG] · Civil II-A [DRCS]", note: "Review assignments" },
+    { day: "Tue", period: "P1", faculty: "Ms. Narjis / Mrs. Narjis B.", details: "IT III [IoT] · ECE II [PLIC]", note: "Name variant — verify" },
+    { day: "Tue", period: "P2", faculty: "Mr. Rahmath Ali", details: "CSE III-C [DF] · AI & DS III-A [CS]", note: "Review assignments" },
+    { day: "Wed", period: "P2–P3", faculty: "Dr. Safiuddin", details: "AI & DS III-A [RSE] · AI & DS III-B [RSE]", note: "Possible joint class" },
+    { day: "Thu", period: "P2", faculty: "Mr. Diwakar Tiwary / Tiwari", details: "AI & DS II-B [FDS] · AI & DS III-B [NLP]", note: "Name variant — verify" },
+    { day: "Thu", period: "P3", faculty: "Ms. K. Nanchari", details: "IT III [DMTG] · Civil II-A [DRCS]", note: "Review assignments" },
+    { day: "Thu", period: "P4", faculty: "Ms. Narjis / Mrs. B Narjis", details: "IT III [IoT] · AI & DS II-A [CN]", note: "Name variant — verify" },
+    { day: "Thu", period: "P5", faculty: "Dr. Safiuddin", details: "AI & DS III-A [RSE] · AI & DS III-B [RSE]", note: "Possible joint class" },
+    { day: "Fri", period: "P1", faculty: "Mr. Abbad / Mr. Abbad Mohiuddin", details: "IT III [BDA] · AI & DS III-B [ML/BDA Lab B2]", note: "Name variant — verify" },
+    { day: "Fri", period: "P2", faculty: "Mr. Abbad Mohiuddin", details: "AI & DS III-A [BDA] · AI & DS III-B [ML/BDA Lab B2]", note: "Review assignments" },
+    { day: "Fri", period: "P3", faculty: "Mr. Diwakar Tiwari", details: "AI & DS III-A [NLP] · AI & DS III-B [NLP]", note: "Possible joint class" },
+    { day: "Fri", period: "P3", faculty: "Dr. Surya Mukhi", details: "IT II [DCCN] · IT III [AI]", note: "Review assignments" },
+    { day: "Fri", period: "P5", faculty: "Mr. Syed Abdul Wahab Asif", details: "AI & DS III-A [ML] · AI & DS III-B [ML]", note: "Possible joint class" },
+    { day: "Sat", period: "P2", faculty: "Syeda Sufia Fatima / Ms. Sufia Fatima", details: "IT II [DBMS] · AI & DS II-B [DBMS]", note: "Name variant — verify" },
+    { day: "Sat", period: "P3", faculty: "Ms. K. Nanchari", details: "IT III [DMTG] · Civil III-A [SEDD-I]", note: "Review assignments" }
+  ];
+
+  const DATA_GAPS = [
+    "No ME (Mechanical) or MBA department timetables supplied yet (Mr. Abbas appears on CSE II Finance & Accounting).",
+    "Official names & emails pending for Chairman, Principal, IQAC Coordinator, and all 7 HoDs (PDFs had signatures/stamps only).",
+    "Official faculty email IDs and confirmed home departments pending — cross-branch faculty emails are placeholder @islec.edu.in.",
+    "CSE II-C and IV Year timetables for IT, CSE, AI & DS, and Civil were not supplied.",
+    "Course codes missing on source sheets for AI & DS (all), Civil (all), IT DMTG, and CSE DM; ECE II Sem printed ISL24PC2201EC twice (EMTL & AEC).",
+    "Mr. Abbas (CSE II F&A, ISL24UHS2101MB) is kept separate from Mr. Abbad Mohiuddin (BDA) — confirm spelling.",
+    "Item #39 numbering (1–46 vs 1–47 skipping #39), Master Docs (#5–8, #13 roll lists, #14 Almanac), and CO attainment .xlsx still pending."
   ];
   const DEPT_CODES = DEPTS.map((d) => d.code);
   const PO_COLS = ["PO1","PO2","PO3","PO4","PO5","PO6","PO7","PO8","PO9","PO10","PO11","PO12","PSO1","PSO2"];
@@ -146,32 +175,77 @@
     faculty: "Faculty"
   };
 
+  function makeFac(id, name, dept, designation, email) {
+    const clean = name.replace(/^(Dr|Mr|Ms|Mrs|Prof)\.?\s+/i, "").trim();
+    const parts = clean.split(/[\s\-/]+/).filter(Boolean);
+    const init = (parts.length >= 2 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] || id).slice(0, 2)).toUpperCase();
+    return { id, email: email || `${id}@islec.edu.in`, pw: DEFAULT_PW, role: "faculty", name, designation: designation || "Faculty", dept, init, status: "Active" };
+  }
+
   function defaultUsers() {
     return [
       { id: "chairman", email: "chairman@islec.edu.in", pw: DEFAULT_PW, role: "chairman", name: "Chairman", designation: "Management", dept: "ALL", init: "CH", status: "Active" },
       { id: "dean", email: "dean.academics@islec.edu.in", pw: DEFAULT_PW, role: "dean", name: "Dr. Mohammed Abdul Bari", designation: "Dean Academics & Professor", dept: "ALL", init: "AB", status: "Active" },
-      { id: "principal", email: "principal@islec.edu.in", pw: DEFAULT_PW, role: "principal", name: "Dr. Masood Ahmed", designation: "Principal", dept: "ALL", init: "PR", status: "Active" },
-      { id: "iqac", email: "iqac@islec.edu.in", pw: DEFAULT_PW, role: "iqac", name: "Dr. Farhana Begum", designation: "IQAC / NBA Coordinator", dept: "ALL", init: "IQ", status: "Active" },
+      { id: "principal", email: "principal@islec.edu.in", pw: DEFAULT_PW, role: "principal", name: "Principal (Name Pending)", designation: "Principal", dept: "ALL", init: "PR", status: "Active" },
+      { id: "iqac", email: "iqac@islec.edu.in", pw: DEFAULT_PW, role: "iqac", name: "IQAC / NBA Coordinator", designation: "Coordinator (Name Pending)", dept: "ALL", init: "IQ", status: "Active" },
       { id: "auditor", email: "auditor@islec.edu.in", pw: DEFAULT_PW, role: "auditor", name: "External NBA Auditor", designation: "Peer Review Auditor", dept: "ALL", init: "AU", status: "Active" },
 
-      { id: "hod.it", email: "hod.it@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "Dr. S. Prakash Rao", designation: "HoD & Professor", dept: "IT", init: "SP", status: "Active" },
-      { id: "hod.cse", email: "hod.cse@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "Dr. K. Anitha Reddy", designation: "HoD & Professor", dept: "CSE", init: "KA", status: "Active" },
-      { id: "hod.aids", email: "hod.aids@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "Dr. M. A. Rasheed", designation: "HoD & Professor", dept: "AI & DS", init: "MR", status: "Active" },
-      { id: "hod.ece", email: "hod.ece@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "Dr. R. Venkatesh", designation: "HoD & Professor", dept: "ECE", init: "RV", status: "Active" },
-      { id: "hod.me", email: "hod.me@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "Dr. S. K. Mahmood", designation: "HoD & Professor", dept: "ME", init: "SM", status: "Active" },
-      { id: "hod.civil", email: "hod.civil@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "Dr. N. Srinivas", designation: "HoD & Professor", dept: "CIVIL", init: "NS", status: "Active" },
-      { id: "hod.mba", email: "hod.mba@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "Dr. Z. Fatima", designation: "HoD & Professor", dept: "MBA", init: "ZF", status: "Active" },
+      { id: "hod.it", email: "hod.it@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "HoD — IT (Name Pending)", designation: "Head of Department", dept: "IT", init: "IT", status: "Active" },
+      { id: "hod.cse", email: "hod.cse@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "HoD — CSE (Name Pending)", designation: "Head of Department", dept: "CSE", init: "CS", status: "Active" },
+      { id: "hod.aids", email: "hod.aids@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "HoD — AI & DS (Name Pending)", designation: "Head of Department", dept: "AI & DS", init: "AD", status: "Active" },
+      { id: "hod.ece", email: "hod.ece@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "HoD — ECE (Name Pending)", designation: "Head of Department", dept: "ECE", init: "EC", status: "Active" },
+      { id: "hod.me", email: "hod.me@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "HoD — ME (Name Pending)", designation: "Head of Department", dept: "ME", init: "ME", status: "Active" },
+      { id: "hod.civil", email: "hod.civil@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "HoD — Civil (Name Pending)", designation: "Head of Department", dept: "CIVIL", init: "CE", status: "Active" },
+      { id: "hod.mba", email: "hod.mba@islec.edu.in", pw: DEFAULT_PW, role: "hod", name: "HoD — MBA (Name Pending)", designation: "Head of Department", dept: "MBA", init: "MB", status: "Active" },
 
-      { id: "ahad.it", email: "ahad@islec.edu.in", pw: DEFAULT_PW, role: "faculty", name: "Dr. Abdul Ahad Afroz", designation: "Assistant Professor", dept: "IT", init: "AA", status: "Active" },
-      { id: "javeed.it", email: "javeed@islec.edu.in", pw: DEFAULT_PW, role: "faculty", name: "Mr. Mohammed Javeed", designation: "Assistant Professor", dept: "IT", init: "MJ", status: "Active" },
-      { id: "anita.it", email: "anita@islec.edu.in", pw: DEFAULT_PW, role: "faculty", name: "T Anita", designation: "Assistant Professor", dept: "IT", init: "TA", status: "Active" },
-      { id: "imran.cse", email: "syed.imran@islec.edu.in", pw: DEFAULT_PW, role: "faculty", name: "Dr. Syed Imran", designation: "Associate Professor", dept: "CSE", init: "SI", status: "Active" },
-      { id: "arvind.cse", email: "arvind@islec.edu.in", pw: DEFAULT_PW, role: "faculty", name: "Mr. Arvind Kumar", designation: "Assistant Professor", dept: "CSE", init: "AK", status: "Active" },
-      { id: "ravi.ece", email: "ravi@islec.edu.in", pw: DEFAULT_PW, role: "faculty", name: "Mr. Ravi Kumar G", designation: "Assistant Professor", dept: "ECE", init: "RG", status: "Active" },
-      { id: "ayesha.aids", email: "ayesha@islec.edu.in", pw: DEFAULT_PW, role: "faculty", name: "Ms. Ayesha Siddiqua", designation: "Assistant Professor", dept: "AI & DS", init: "AS", status: "Active" },
-      { id: "irfan.me", email: "irfan@islec.edu.in", pw: DEFAULT_PW, role: "faculty", name: "Mr. Irfan Khan", designation: "Assistant Professor", dept: "ME", init: "IK", status: "Active" },
-      { id: "ramesh.civil", email: "ramesh@islec.edu.in", pw: DEFAULT_PW, role: "faculty", name: "Mr. Ramesh Babu", designation: "Assistant Professor", dept: "CIVIL", init: "RB", status: "Active" },
-      { id: "sana.mba", email: "sana@islec.edu.in", pw: DEFAULT_PW, role: "faculty", name: "Ms. Sana Parveen", designation: "Assistant Professor", dept: "MBA", init: "SP", status: "Active" }
+      // Verified real faculty from ISLEC Even Semester 2026-27 timetables (w.e.f. 28-12-2026) + IT .docx files
+      makeFac("ahad.it", "Dr. Abdul Ahad Afroz", "IT", "Faculty (IT)", "ahad@islec.edu.in"),
+      makeFac("mujeeb.it", "Mr. Syed Mujeeb-Ul-Hassan", "IT", "Faculty (IT)"),
+      makeFac("sufia.it", "Syeda Sufia Fatima", "IT", "Faculty (IT / AI & DS)"),
+      makeFac("sarmast.it", "Mr. Syed Shah Mahmood Sarmast", "IT", "Faculty (IT)"),
+      makeFac("suryamukhi.it", "Dr. Surya Mukhi", "IT", "Faculty (IT / AI & DS)"),
+      makeFac("asadullah.it", "Dr. Syed Asadullah Hussaini", "IT", "Faculty (IT / CSE)"),
+      makeFac("shoaib.it", "Mr. Shoaib / Mr. Syed Ishaq Bhai", "IT", "Lab Faculty (IT Lab 2)"),
+      makeFac("javeed.it", "Mr. Mohammed Javeed", "IT", "Faculty (IT — 2024-25 Docs)"),
+
+      makeFac("anita.it", "Ms. T. Anitha", "CSE", "Faculty (CSE / IT Docs)"),
+      makeFac("zainlabuddin.cse", "Dr. Md Zainlabuddin", "CSE", "Faculty (CSE)"),
+      makeFac("nikath.cse", "Ms. S. Nikath", "CSE", "Faculty (CSE)"),
+      makeFac("jameel.cse", "Dr. Mohammed Jameel Hashmi", "CSE", "Faculty (CSE)"),
+      makeFac("rahmath.cse", "Mr. Rahmath Ali", "CSE", "Faculty (CSE / AI & DS)"),
+      makeFac("wahab.cse", "Mr. Syed Abdul Wahab Asif", "CSE", "Faculty (CSE / AI & DS)"),
+      makeFac("rehan.cse", "Mr. Rehan Shaik", "CSE", "Faculty (CSE / AI & DS)"),
+      makeFac("nausheen.cse", "Ms. Nausheen", "CSE", "Faculty (CSE)"),
+      makeFac("heena.cse", "Ms. Heena Yasmin", "CSE", "Faculty (CSE)"),
+      makeFac("harindar.cse", "Mr. Harindar Reddy", "CSE", "Faculty (CSE / AI & DS)"),
+      makeFac("ijteba.cse", "Dr. Ijteba Sultana", "CSE", "Faculty (CSE)"),
+      makeFac("abrar.cse", "Mr. Syed Abrar Ali", "CSE", "Faculty (CSE / AI & DS)"),
+      makeFac("ayesha.cse", "Ms. Ayesha", "CSE", "Lab Faculty (CSE)"),
+      makeFac("mahmood.cse", "Mr. Mahmood", "CSE", "Faculty (CSE)"),
+      makeFac("rana.mt", "Ms. Rana", "CSE", "Faculty (Maths — CSE II)"),
+
+      makeFac("abbad.aids", "Mr. Abbad Mohiuddin", "AI & DS", "Faculty (AI & DS / IT)"),
+      makeFac("diwakar.aids", "Mr. Diwakar Tiwari", "AI & DS", "Faculty (AI & DS)"),
+      makeFac("huma.aids", "Ms. Huma Sania", "AI & DS", "Faculty (AI & DS)"),
+      makeFac("shagufta.aids", "Ms. Shagufta Mohammadi", "AI & DS", "Faculty (AI & DS)"),
+      makeFac("shahnoor.aids", "Mrs. Shahnoor", "AI & DS", "Faculty (AI & DS / IT)"),
+      makeFac("safiuddin.aids", "Dr. Mohammad Safiuddin", "AI & DS", "Faculty (AI & DS / ECE)"),
+
+      makeFac("ahsan.ece", "Mr. Ahsan Jameel", "ECE", "Faculty (ECE)"),
+      makeFac("azeem.ece", "Mr. Shaik Azeemuddin", "ECE", "Faculty (ECE)"),
+      makeFac("narjis.ece", "Mrs. Narjis B.", "ECE", "Faculty (ECE / AI & DS / IT)"),
+      makeFac("suresh.ece", "Mr. K. Suresh", "ECE", "Faculty (ECE / IT)"),
+      makeFac("samreen.ece", "Mrs. Samreen Sultana", "ECE", "Faculty (ECE / CSE / AI & DS / IT)"),
+      makeFac("abdullah.ece", "Mr. Abdullah Omer Bafleh", "ECE", "Lab Faculty (ECE)"),
+      makeFac("juveria.ece", "Ms. Juveria Fatima", "ECE", "Lab Faculty (ECE)"),
+      makeFac("zafar.ece", "Mr. Zafar Mahmood", "ECE", "Faculty (ECE)"),
+
+      makeFac("shakeeb.civil", "Mr. Salahuddin Shakeeb", "CIVIL", "Faculty (Civil / ECE)"),
+      makeFac("ishaq.civil", "Mr. MD. Ishaq Pasha", "CIVIL", "Faculty (Civil / CSE)"),
+      makeFac("nanchari.civil", "Ms. K. Nanchari", "CIVIL", "Faculty (Civil / IT)"),
+      makeFac("ahmed.civil", "Mr. Mohd Ahmed", "CIVIL", "Faculty (Civil / CSE)"),
+
+      makeFac("abbas.mba", "Mr. Abbas", "MBA", "Faculty (F&A — CSE II)")
     ];
   }
 
@@ -235,21 +309,31 @@
   }
 
   function defaultMasterDocs() {
+    const ttByDept = {
+      IT: "IT_II_III_Year.pdf · IT Lab Occupancy 2026-27.pdf",
+      CSE: "CSE_III_Year_VI_Sem.pdf · II Year Sec-A/B/D IV Sem TT.pdf",
+      "AI & DS": "AI_DS_II_III_Year.pdf · lab occupancy ai&ds.pdf",
+      ECE: "ECE_II_III_IV_Year.pdf · Lab occupancy ECE.pdf",
+      CIVIL: "Civil_II_III_Year.pdf",
+      ME: "Pending upload",
+      MBA: "Pending upload"
+    };
     const deptDocs = {};
     DEPTS.forEach((d) => {
+      const hasTT = ttByDept[d.code] && ttByDept[d.code] !== "Pending upload";
       deptDocs[d.code] = [
-        { sno: 5, title: "Vision & Mission of Program", file: `${d.code}_Vision_Mission.pdf`, updated: "04 Feb 2026" },
-        { sno: 6, title: "PEOs", file: `${d.code}_PEOs_R22.pdf`, updated: "04 Feb 2026" },
-        { sno: 7, title: "PSOs", file: `${d.code}_PSOs_R22.pdf`, updated: "04 Feb 2026" },
-        { sno: 8, title: "Program Outcomes (POs)", file: "NBA_POs_12.pdf", updated: "02 Feb 2026" },
-        { sno: 13, title: "Class Roll Lists", file: `${d.code}_RollLists_2026.xlsx`, updated: "10 Feb 2026" },
-        { sno: 15, title: "Class & Individual Timetables", file: `${d.code}_Timetables_2026.pdf`, updated: "11 Feb 2026" }
+        { sno: 5, title: "Vision & Mission of Program", file: `${d.code}_Vision_Mission (Pending)`, updated: "Pending" },
+        { sno: 6, title: "PEOs", file: `${d.code}_PEOs (Pending)`, updated: "Pending" },
+        { sno: 7, title: "PSOs", file: `${d.code}_PSOs (Pending)`, updated: "Pending" },
+        { sno: 8, title: "Program Outcomes (POs)", file: "NBA_POs_12 (Pending)", updated: "Pending" },
+        { sno: 13, title: "Class Roll Lists", file: `${d.code}_RollLists (Pending)`, updated: "Pending" },
+        { sno: 15, title: "Class & Individual Timetables", file: ttByDept[d.code] || "Pending upload", updated: hasTT ? "28 Dec 2026" : "Pending" }
       ];
     });
     return {
       institute: [
-        { sno: 4, title: "Vision and Mission of the Institute", file: "ISLEC_Vision_Mission_2026.pdf", updated: "02 Feb 2026" },
-        { sno: 14, title: "Academic Calendar / Almanac", file: "ISLEC_Almanac_2025_26_Even.pdf", updated: "05 Feb 2026" }
+        { sno: 4, title: "Vision and Mission of the Institute", file: "ISLEC_Vision_Mission_2026 (Verbatim text loaded)", updated: "28 Dec 2026" },
+        { sno: 14, title: "Academic Calendar / Almanac", file: "Pending upload (Master TT: ISLEC_Master_Timetable_II_III_Year_2026_27.pdf)", updated: "28 Dec 2026" }
       ],
       dept: deptDocs
     };
@@ -267,36 +351,207 @@
   }
 
   function seedDb() {
+    let seq = 1;
+    const real = (ownerId, code, name, dept, yearSem, section, dqac, source) =>
+      seedCourse(`t${seq++}`, ownerId, code, name, dept, yearSem, section, "2026–27", "In Progress", 0, {}, dqac || "", source);
+
     const courses = [
-      seedCourse("c1", "ahad.it", "PC501IT", "Automata Theory", "IT", "III Year / V Sem", "3rd IT", "2024–25", "Dean Approved", 35, {}, "All 30 tables & 37 proofs verified.", "COURSE FILE_IT_2024_ahad pdated.docx"),
-      seedCourse("c2", "ahad.it", "CS405PC", "Formal Languages & Automata", "CSE", "II Year / IV Sem", "Sec B", "2025–26", "In Progress", 10, {}, "Cross-branch subject — routes to CSE HoD.", "Portal"),
-      seedCourse("c3", "ahad.it", "AD503PE", "Computational Theory for AI", "AI & DS", "III Year / V Sem", "Sec A", "2025–26", "Correction Required", 18, { 23: "Upload complete Unit 3–5 lecture notes PDF before submitting to AI & DS HoD." }, "Unit 3–5 notes pending.", "Portal"),
-      seedCourse("c4", "javeed.it", "PC502IT", "Operating System", "IT", "III Year / V Sem", "IT", "2024–25", "Submitted", 31, { 44: "Pending final CO attainment Excel formula totals." }, "Check CO attainment sheet (#44).", "OS-IT COURSE FILE 24-25 (4).docx"),
-      seedCourse("c5", "javeed.it", "PE732IT", "Cyber Security", "IT", "IV Year / VII Sem", "IT", "2024–25", "HoD Verified", 32, {}, "28 proofs attached. Ready for Dean sign-off.", "cyber security course file 4th year (2).docx"),
-      seedCourse("c6", "javeed.it", "EC604OE", "Network Security Basics", "ECE", "III Year / VI Sem", "Sec A", "2025–26", "In Progress", 8, {}, "Cross-branch open elective — routes to ECE HoD.", "Portal"),
-      seedCourse("c7", "anita.it", "PC505IT", "Software Engineering", "IT", "III Year / V Sem", "IT", "2024–25", "In Progress", 14, {}, "Template initialized (clean 1–46 numbering).", "Course FIle format IT Anitha.docx"),
-      seedCourse("c8", "imran.cse", "CS401", "Database Management Systems", "CSE", "II Year / IV Sem", "Sec A", "2025–26", "Correction Required", 20, { 35: "Upload Best, Average, and Worst scanned scripts for CIE-II as well.", 44: "Missing Sheet2 CO-PO direct attainment formula totals." }, "Missing CIE-II samples & Sheet2 totals.", "Portal"),
-      seedCourse("c9", "imran.cse", "CS602", "Machine Learning", "CSE", "III Year / VI Sem", "Sec B", "2025–26", "In Progress", 15, {}, "Mid-semester progress OK.", "Portal"),
-      seedCourse("c10", "imran.cse", "MB205OE", "Business Analytics", "MBA", "I Year / II Sem", "Sec A", "2025–26", "Submitted", 28, {}, "Cross-branch elective submitted to MBA HoD.", "Portal"),
-      seedCourse("c11", "arvind.cse", "CS801", "Cloud Computing", "CSE", "IV Year / VIII Sem", "Sec A", "2025–26", "HoD Verified", 35, {}, "All 46 items complete — ready for Dean.", "Portal"),
-      seedCourse("c12", "ravi.ece", "EC402", "Digital Signal Processing", "ECE", "II Year / IV Sem", "Sec A", "2025–26", "Dean Approved", 35, {}, "Approved cleanly.", "Portal"),
-      seedCourse("c13", "ayesha.aids", "AD401", "Deep Learning Foundations", "AI & DS", "II Year / IV Sem", "Sec A", "2025–26", "HoD Verified", 33, {}, "Verified by AI & DS HoD.", "Portal"),
-      seedCourse("c14", "irfan.me", "ME302", "Thermodynamics", "ME", "II Year / III Sem", "Sec A", "2025–26", "In Progress", 22, {}, "Awaiting CIE-II samples (#35).", "Portal"),
-      seedCourse("c15", "ramesh.civil", "CE501", "Structural Analysis", "CIVIL", "III Year / V Sem", "Sec A", "2025–26", "Submitted", 30, {}, "Submitted to CIVIL HoD for check.", "Portal"),
-      seedCourse("c16", "sana.mba", "MB104", "Financial Management", "MBA", "I Year / I Sem", "Sec A", "2025–26", "Dean Approved", 35, {}, "Verified & archived.", "Portal")
+      // === Real AY 2024-25 IT .docx reference files (keep realistic progress for review/proof testing) ===
+      seedCourse("c1", "ahad.it", "PC501IT", "Automata Theory", "IT", "III Year / V Sem", "3rd IT", "2024–25", "Dean Approved", 35, {}, "AY 2024–25 reference file. All 30 tables & 37 proofs verified.", "COURSE FILE_IT_2024_ahad pdated.docx"),
+      seedCourse("c4", "javeed.it", "PC502IT", "Operating System", "IT", "III Year / V Sem", "IT", "2024–25", "Submitted", 31, { 44: "Pending final CO attainment Excel formula totals." }, "AY 2024–25 reference file. Check CO attainment sheet (#44).", "OS-IT COURSE FILE 24-25 (4).docx"),
+      seedCourse("c5", "javeed.it", "PE732IT", "Cyber Security", "IT", "IV Year / VII Sem", "IT", "2024–25", "HoD Verified", 32, {}, "AY 2024–25 reference file. 28 proofs attached — ready for Dean sign-off.", "cyber security course file 4th year (2).docx"),
+      seedCourse("c7", "anita.it", "PC505IT", "Software Engineering", "IT", "III Year / V Sem", "IT", "2024–25", "In Progress", 14, {}, "AY 2024–25 template (clean 1–46 numbering).", "Course FIle format IT Anitha.docx"),
+
+      // === IT — II Year IV Sem (Room 203, w.e.f. 28-12-2026) ===
+      real("mujeeb.it", "ISL24UPC2201IT", "OOPS Using Java", "IT", "II Year / IV Sem", "Rm 203", "Room 203", "IT IV Sem TT"),
+      real("sufia.it", "ISL24UPC2202IT", "Data Management System", "IT", "II Year / IV Sem", "Rm 203", "Room 203", "IT IV Sem TT"),
+      real("sarmast.it", "ISL24UBE2201EC", "Computer Organisation & Microprocessor", "IT", "II Year / IV Sem", "Rm 203", "Room 203", "IT IV Sem TT"),
+      real("ahad.it", "ISL24UPC2203IT", "Analysis & Design of Algorithms", "IT", "II Year / IV Sem", "Rm 203", "Room 203", "IT IV Sem TT"),
+      real("suryamukhi.it", "ISL24UPC2204IT", "Data Communication & Computer Networks", "IT", "II Year / IV Sem", "Rm 203", "Room 203", "IT IV Sem TT"),
+      real("shahnoor.aids", "ISL24UHS2201EG", "Effective Technical Communication", "IT", "II Year / IV Sem", "Rm 203", "Cross-branch (AI & DS/H&S) · Room 203", "IT IV Sem TT"),
+      real("mujeeb.it", "ISL24UPC2291IT", "OOPS Using Java Lab", "IT", "II Year / IV Sem", "IT Lab 1", "IT Lab 1", "IT Lab Occupancy"),
+      real("sufia.it", "ISL24UPC2292IT", "Data Management System Lab", "IT", "II Year / IV Sem", "IT Lab 1", "IT Lab 1", "IT Lab Occupancy"),
+      real("suresh.ece", "ISL24UPC2293IT", "Data Communication & Computer Networks Lab", "IT", "II Year / IV Sem", "IT Lab 1", "Cross-branch (ECE) · IT Lab 1", "IT Lab Occupancy"),
+
+      // === IT — III Year VI Sem (Room 202, w.e.f. 28-12-2026) ===
+      real("narjis.ece", "ISL24UPC3201IT", "Internet of Things", "IT", "III Year / VI Sem", "Rm 202", "Cross-branch (ECE) · Room 202", "IT VI Sem TT"),
+      real("ahad.it", "ISL24UPC3202IT", "Artificial Intelligence", "IT", "III Year / VI Sem", "Rm 202", "Shared w/ Dr. Surya Mukhi · Room 202", "IT VI Sem TT"),
+      real("asadullah.it", "ISL24UPC3203IT", "Deep Learning", "IT", "III Year / VI Sem", "Rm 202", "Room 202", "IT VI Sem TT"),
+      real("abbad.aids", "ISL24UPE3231IT", "Big Data Analytics (PE II)", "IT", "III Year / VI Sem", "Rm 202", "Cross-branch (AI & DS) · Room 202", "IT VI Sem TT"),
+      real("mujeeb.it", "ISL24UPE3221IT", "Network Security & Cryptography (PE III)", "IT", "III Year / VI Sem", "Rm 202", "Room 202", "IT VI Sem TT"),
+      real("nanchari.civil", "IT-DMTG (TBD)", "Disaster Mitigation", "IT", "III Year / VI Sem", "Rm 202", "Cross-branch (Civil) · Code TBD · Room 202", "IT VI Sem TT"),
+      real("suryamukhi.it", "ISL24UPC3291IT", "Internet of Things Lab", "IT", "III Year / VI Sem", "Rm 202", "Batch 1 & 2 · Verify lab room", "IT VI Sem TT"),
+      real("samreen.ece", "ISL24UPC3292IT", "Artificial Intelligence Lab", "IT", "III Year / VI Sem", "IT Lab 1", "Cross-branch (ECE) · Lab sheet lists Dr. Surya Mukhi", "IT Lab Occupancy"),
+      real("shoaib.it", "ISL24UPC3293IT", "Deep Learning Lab", "IT", "III Year / VI Sem", "IT Lab 2", "IT Lab 2 · Joint: Shoaib / Syed Ishaq Bhai", "IT Lab Occupancy"),
+
+      // === CSE — II Year IV Sem Sec A (Room 02) ===
+      real("abbas.mba", "ISL24UHS2101MB", "Finance & Accounting", "CSE", "II Year / IV Sem", "Sec A (Rm 02)", "Cross-branch (MBA/H&S)", "CSE II-A TT"),
+      real("rana.mt", "ISL24UBS2103MT", "Mathematics-III (Prob. & Stats)", "CSE", "II Year / IV Sem", "Sec A (Rm 02)", "Maths Dept", "CSE II-A TT"),
+      real("anita.it", "ISL24UPC2201CS", "Operating System", "CSE", "II Year / IV Sem", "Sec A (Rm 02)", "Room 02", "CSE II-A TT"),
+      real("samreen.ece", "ISL24UPC2202CS", "Computer Organization", "CSE", "II Year / IV Sem", "Sec A (Rm 02)", "Cross-branch (ECE)", "CSE II-A TT"),
+      real("nikath.cse", "ISL24UPC2203CS", "Database Management Systems", "CSE", "II Year / IV Sem", "Sec A (Rm 02)", "Room 02", "CSE II-A TT"),
+      real("harindar.cse", "ISL24UPC2204CS", "OOPs Using Java", "CSE", "II Year / IV Sem", "Sec A (Rm 02)", "Room 02", "CSE II-A TT"),
+      real("ijteba.cse", "ISL24UPC2205CS", "Computer Networks", "CSE", "II Year / IV Sem", "Sec A (Rm 02)", "Room 02", "CSE II-A TT"),
+      real("abrar.cse", "ISL24UPC2292CS", "Computer Organization Lab", "CSE", "II Year / IV Sem", "Sec A (LAB-03)", "LAB-03", "CSE II-A TT"),
+      real("anita.it", "ISL24UPC2291CS", "Operating System Lab", "CSE", "II Year / IV Sem", "Sec A (LAB-04)", "LAB-04", "CSE II-A TT"),
+      real("heena.cse", "ISL24UPC2293CS", "Database Management Systems Lab", "CSE", "II Year / IV Sem", "Sec A (LAB-01)", "LAB-01", "CSE II-A TT"),
+      real("ayesha.cse", "ISL24UPC2294CS", "OOPs Lab", "CSE", "II Year / IV Sem", "Sec A (LAB-03/04)", "Joint: Ms. Ayesha / Ms. Nausheen", "CSE II-A TT"),
+
+      // === CSE — II Year IV Sem Sec B (Room 03) ===
+      real("abbas.mba", "ISL24UHS2101MB", "Finance & Accounting", "CSE", "II Year / IV Sem", "Sec B (Rm 03)", "Cross-branch (MBA/H&S)", "CSE II-B TT"),
+      real("rana.mt", "ISL24UBS2103MT", "Mathematics-III (Prob. & Stats)", "CSE", "II Year / IV Sem", "Sec B (Rm 03)", "Maths Dept", "CSE II-B TT"),
+      real("anita.it", "ISL24UPC2201CS", "Operating System", "CSE", "II Year / IV Sem", "Sec B (Rm 03)", "Room 03", "CSE II-B TT"),
+      real("mahmood.cse", "ISL24UPC2202CS", "Computer Organization", "CSE", "II Year / IV Sem", "Sec B (Rm 03)", "Room 03", "CSE II-B TT"),
+      real("heena.cse", "ISL24UPC2203CS", "Database Management Systems", "CSE", "II Year / IV Sem", "Sec B (Rm 03)", "Room 03", "CSE II-B TT"),
+      real("harindar.cse", "ISL24UPC2204CS", "OOPs Using Java", "CSE", "II Year / IV Sem", "Sec B (Rm 03)", "Room 03", "CSE II-B TT"),
+      real("ijteba.cse", "ISL24UPC2205CS", "Computer Networks", "CSE", "II Year / IV Sem", "Sec B (Rm 03)", "Room 03", "CSE II-B TT"),
+      real("ijteba.cse", "ISL24UPC2292CS", "Computer Organization Lab", "CSE", "II Year / IV Sem", "Sec B (LAB-03)", "LAB-03", "CSE II-B TT"),
+      real("abrar.cse", "ISL24UPC2291CS", "Operating System Lab", "CSE", "II Year / IV Sem", "Sec B (LAB-04)", "LAB-04", "CSE II-B TT"),
+      real("heena.cse", "ISL24UPC2293CS", "Database Management Systems Lab", "CSE", "II Year / IV Sem", "Sec B (LAB-01)", "Joint: Ms. Heena Yasmin / Ms. Nausheen", "CSE II-B TT"),
+      real("ayesha.cse", "ISL24UPC2294CS", "OOPs Lab", "CSE", "II Year / IV Sem", "Sec B (LAB-03/04)", "Joint: Ms. Ayesha / Ms. Nausheen", "CSE II-B TT"),
+
+      // === CSE — II Year IV Sem Sec D (Room 04) ===
+      real("abbas.mba", "ISL24UHS2101MB", "Finance & Accounting", "CSE", "II Year / IV Sem", "Sec D (Rm 04)", "Cross-branch (MBA/H&S)", "CSE II-D TT"),
+      real("rana.mt", "ISL24UBS2103MT", "Mathematics-III (Prob. & Stats)", "CSE", "II Year / IV Sem", "Sec D (Rm 04)", "Maths Dept", "CSE II-D TT"),
+      real("anita.it", "ISL24UPC2201CS", "Operating System", "CSE", "II Year / IV Sem", "Sec D (Rm 04)", "Room 04", "CSE II-D TT"),
+      real("mahmood.cse", "ISL24UPC2202CS", "Computer Organization", "CSE", "II Year / IV Sem", "Sec D (Rm 04)", "Room 04", "CSE II-D TT"),
+      real("heena.cse", "ISL24UPC2203CS", "Database Management Systems", "CSE", "II Year / IV Sem", "Sec D (Rm 04)", "Room 04", "CSE II-D TT"),
+      real("harindar.cse", "ISL24UPC2204CS", "OOPs Using Java", "CSE", "II Year / IV Sem", "Sec D (Rm 04)", "Room 04", "CSE II-D TT"),
+      real("ijteba.cse", "ISL24UPC2205CS", "Computer Networks", "CSE", "II Year / IV Sem", "Sec D (Rm 04)", "Room 04", "CSE II-D TT"),
+      real("ijteba.cse", "ISL24UPC2292CS", "Computer Organization Lab", "CSE", "II Year / IV Sem", "Sec D (LAB-03)", "LAB-03", "CSE II-D TT"),
+      real("anita.it", "ISL24UPC2291CS", "Operating System Lab", "CSE", "II Year / IV Sem", "Sec D (LAB-04)", "LAB-04", "CSE II-D TT"),
+      real("heena.cse", "ISL24UPC2293CS", "Database Management Systems Lab", "CSE", "II Year / IV Sem", "Sec D (LAB-01)", "LAB-01", "CSE II-D TT"),
+      real("ayesha.cse", "ISL24UPC2294CS", "OOPs Lab", "CSE", "II Year / IV Sem", "Sec D (LAB-03/04)", "Joint: Ms. Ayesha / Ms. Nausheen", "CSE II-D TT"),
+
+      // === CSE — III Year VI Sem Sec A (Room 05) ===
+      real("zainlabuddin.cse", "ISL24UPC3201CS", "Compiler Design", "CSE", "III Year / VI Sem", "Sec A (Rm 05)", "Room 05", "CSE III-A TT"),
+      real("nikath.cse", "ISL24UPC3202CS", "Design & Analysis of Algorithms", "CSE", "III Year / VI Sem", "Sec A (Rm 05)", "Room 05", "CSE III-A TT"),
+      real("jameel.cse", "ISL24UPC3203CS", "Machine Learning", "CSE", "III Year / VI Sem", "Sec A (Rm 05)", "Room 05", "CSE III-A TT"),
+      real("rahmath.cse", "ISL24UPC3204CS", "Digital Forensics", "CSE", "III Year / VI Sem", "Sec A (Rm 05)", "Room 05", "CSE III-A TT"),
+      real("asadullah.it", "ISL24UPE3206CS", "Software Quality Assurance & Testing (PE II)", "CSE", "III Year / VI Sem", "Sec A (Rm 05)", "Cross-branch (IT) · Room 05", "CSE III-A TT"),
+      real("ishaq.civil", "CSE-DM (TBD)", "Disaster Management", "CSE", "III Year / VI Sem", "Sec A (Rm 05)", "Cross-branch (Civil) · Code TBD", "CSE III-A TT"),
+      real("nausheen.cse", "ISL24UPC3292CS", "DAA Lab", "CSE", "III Year / VI Sem", "Sec A (Rm 05)", "Verify lab room", "CSE III-A TT"),
+      real("rehan.cse", "ISL24UPC3293CS", "Machine Learning Lab", "CSE", "III Year / VI Sem", "Sec A (Rm 05)", "Verify lab room", "CSE III-A TT"),
+
+      // === CSE — III Year VI Sem Sec B (Room 09) ===
+      real("zainlabuddin.cse", "ISL24UPC3201CS", "Compiler Design", "CSE", "III Year / VI Sem", "Sec B (Rm 09)", "Room 09", "CSE III-B TT"),
+      real("nikath.cse", "ISL24UPC3202CS", "Design & Analysis of Algorithms", "CSE", "III Year / VI Sem", "Sec B (Rm 09)", "Room 09", "CSE III-B TT"),
+      real("wahab.cse", "ISL24UPC3203CS", "Machine Learning", "CSE", "III Year / VI Sem", "Sec B (Rm 09)", "Room 09", "CSE III-B TT"),
+      real("rahmath.cse", "ISL24UPC3204CS", "Digital Forensics", "CSE", "III Year / VI Sem", "Sec B (Rm 09)", "Room 09", "CSE III-B TT"),
+      real("asadullah.it", "ISL24UPE3206CS", "Software Quality Assurance & Testing (PE II)", "CSE", "III Year / VI Sem", "Sec B (Rm 09)", "Cross-branch (IT) · Room 09", "CSE III-B TT"),
+      real("ishaq.civil", "CSE-DM (TBD)", "Disaster Management", "CSE", "III Year / VI Sem", "Sec B (Rm 09)", "Cross-branch (Civil) · Code TBD", "CSE III-B TT"),
+      real("nausheen.cse", "ISL24UPC3292CS", "DAA Lab", "CSE", "III Year / VI Sem", "Sec B (Rm 09)", "Verify lab room", "CSE III-B TT"),
+      real("rehan.cse", "ISL24UPC3293CS", "Machine Learning Lab", "CSE", "III Year / VI Sem", "Sec B (Rm 09)", "Verify lab room", "CSE III-B TT"),
+
+      // === CSE — III Year VI Sem Sec C (Room 10) ===
+      real("zainlabuddin.cse", "ISL24UPC3201CS", "Compiler Design", "CSE", "III Year / VI Sem", "Sec C (Rm 10)", "Room 10", "CSE III-C TT"),
+      real("nikath.cse", "ISL24UPC3202CS", "Design & Analysis of Algorithms", "CSE", "III Year / VI Sem", "Sec C (Rm 10)", "Room 10", "CSE III-C TT"),
+      real("jameel.cse", "ISL24UPC3203CS", "Machine Learning", "CSE", "III Year / VI Sem", "Sec C (Rm 10)", "Room 10", "CSE III-C TT"),
+      real("rahmath.cse", "ISL24UPC3204CS", "Digital Forensics", "CSE", "III Year / VI Sem", "Sec C (Rm 10)", "Room 10", "CSE III-C TT"),
+      real("asadullah.it", "ISL24UPE3206CS", "Software Quality Assurance & Testing (PE II)", "CSE", "III Year / VI Sem", "Sec C (Rm 10)", "Cross-branch (IT) · Room 10", "CSE III-C TT"),
+      real("ahmed.civil", "CSE-DM (TBD)", "Disaster Management", "CSE", "III Year / VI Sem", "Sec C (Rm 10)", "Cross-branch (Civil) · Code TBD", "CSE III-C TT"),
+      real("nausheen.cse", "ISL24UPC3292CS", "DAA Lab", "CSE", "III Year / VI Sem", "Sec C (Rm 10)", "Verify lab room", "CSE III-C TT"),
+      real("rehan.cse", "ISL24UPC3293CS", "Machine Learning Lab", "CSE", "III Year / VI Sem", "Sec C (Rm 10)", "Verify lab room", "CSE III-C TT"),
+
+      // === AI & DS — II Year IV Sem Sec A (Room 205) ===
+      real("sufia.it", "AIDS-DBMS (TBD)", "Database Management Systems", "AI & DS", "II Year / IV Sem", "Sec A (Rm 205)", "Cross-branch (IT) · Code TBD", "AI & DS II-A TT"),
+      real("abrar.cse", "AIDS-OS (TBD)", "Operating Systems", "AI & DS", "II Year / IV Sem", "Sec A (Rm 205)", "Cross-branch (CSE) · Code TBD", "AI & DS II-A TT"),
+      real("narjis.ece", "AIDS-CN (TBD)", "Computer Networks", "AI & DS", "II Year / IV Sem", "Sec A (Rm 205)", "Cross-branch (ECE) · Code TBD", "AI & DS II-A TT"),
+      real("diwakar.aids", "AIDS-FDS (TBD)", "Foundation of Data Science", "AI & DS", "II Year / IV Sem", "Sec A (Rm 205)", "Code TBD", "AI & DS II-A TT"),
+      real("harindar.cse", "AIDS-JAVA (TBD)", "OOPs Using Java", "AI & DS", "II Year / IV Sem", "Sec A (Rm 205)", "Cross-branch (CSE) · Code TBD", "AI & DS II-A TT"),
+      real("shahnoor.aids", "AIDS-ETCS (TBD)", "Effective Technical Communication Skills", "AI & DS", "II Year / IV Sem", "Sec A (Rm 205)", "Code TBD", "AI & DS II-A TT"),
+      real("shagufta.aids", "AIDS-DSLAB (TBD)", "Data Science Lab", "AI & DS", "II Year / IV Sem", "Sec A (Rm 103)", "AI&DS Lab Rm 103 · Code TBD", "AI & DS Lab Occupancy"),
+      real("huma.aids", "AIDS-JAVALAB (TBD)", "OOPs Using Java Lab", "AI & DS", "II Year / IV Sem", "Sec A (Rm 103)", "AI&DS Lab Rm 103 · Code TBD", "AI & DS Lab Occupancy"),
+      real("samreen.ece", "AIDS-OSCNLAB (TBD)", "OS & Computer Networks Lab", "AI & DS", "II Year / IV Sem", "Sec A (CSE-04)", "CSE Lab-04 · Joint: Samreen / Shagufta", "AI & DS Lab Occupancy"),
+      real("huma.aids", "AIDS-DBMSLAB (TBD)", "DBMS Lab", "AI & DS", "II Year / IV Sem", "Sec A (CSE-04)", "CSE Lab-04 · Lab sheet lists Sufia Fatima", "AI & DS Lab Occupancy"),
+
+      // === AI & DS — II Year IV Sem Sec B (Room 204) ===
+      real("sufia.it", "AIDS-DBMS (TBD)", "Database Management Systems", "AI & DS", "II Year / IV Sem", "Sec B (Rm 204)", "Cross-branch (IT) · Code TBD", "AI & DS II-B TT"),
+      real("abrar.cse", "AIDS-OS (TBD)", "Operating Systems", "AI & DS", "II Year / IV Sem", "Sec B (Rm 204)", "Cross-branch (CSE) · Code TBD", "AI & DS II-B TT"),
+      real("narjis.ece", "AIDS-CN (TBD)", "Computer Networks", "AI & DS", "II Year / IV Sem", "Sec B (Rm 204)", "Cross-branch (ECE) · Code TBD", "AI & DS II-B TT"),
+      real("diwakar.aids", "AIDS-FDS (TBD)", "Foundation of Data Science", "AI & DS", "II Year / IV Sem", "Sec B (Rm 204)", "Code TBD", "AI & DS II-B TT"),
+      real("huma.aids", "AIDS-JAVA (TBD)", "OOPs Using Java", "AI & DS", "II Year / IV Sem", "Sec B (Rm 204)", "Code TBD", "AI & DS II-B TT"),
+      real("shahnoor.aids", "AIDS-ETCS (TBD)", "Effective Technical Communication Skills", "AI & DS", "II Year / IV Sem", "Sec B (Rm 204)", "Code TBD", "AI & DS II-B TT"),
+      real("shagufta.aids", "AIDS-DSLAB (TBD)", "Data Science Lab", "AI & DS", "II Year / IV Sem", "Sec B (Rm 103)", "AI&DS Lab Rm 103 · Code TBD", "AI & DS Lab Occupancy"),
+      real("huma.aids", "AIDS-JAVALAB (TBD)", "OOPs Using Java Lab", "AI & DS", "II Year / IV Sem", "Sec B (Rm 103)", "AI&DS Lab Rm 103 · Code TBD", "AI & DS Lab Occupancy"),
+      real("samreen.ece", "AIDS-OSCNLAB (TBD)", "OS & Computer Networks Lab", "AI & DS", "II Year / IV Sem", "Sec B (CSE-04)", "CSE Lab-04 · Joint: Samreen / Shagufta", "AI & DS Lab Occupancy"),
+      real("sufia.it", "AIDS-DBMSLAB (TBD)", "DBMS Lab", "AI & DS", "II Year / IV Sem", "Sec B (CSE-04)", "Cross-branch (IT) · CSE Lab-04", "AI & DS Lab Occupancy"),
+
+      // === AI & DS — III Year VI Sem Sec A (Room 206) ===
+      real("abbad.aids", "AIDS-BDA (TBD)", "Big Data Analytics", "AI & DS", "III Year / VI Sem", "Sec A (Rm 206)", "Code TBD", "AI & DS III-A TT"),
+      real("wahab.cse", "AIDS-ML (TBD)", "Machine Learning", "AI & DS", "III Year / VI Sem", "Sec A (Rm 206)", "Cross-branch (CSE) · Code TBD", "AI & DS III-A TT"),
+      real("suryamukhi.it", "AIDS-CC (TBD)", "Cloud Computing", "AI & DS", "III Year / VI Sem", "Sec A (Rm 206)", "Cross-branch (IT) · Code TBD", "AI & DS III-A TT"),
+      real("diwakar.aids", "AIDS-NLP (TBD)", "Natural Language Processing", "AI & DS", "III Year / VI Sem", "Sec A (Rm 206)", "Code TBD", "AI & DS III-A TT"),
+      real("rahmath.cse", "AIDS-CS (TBD)", "Cybersecurity", "AI & DS", "III Year / VI Sem", "Sec A (Rm 206)", "Cross-branch (CSE) · Code TBD", "AI & DS III-A TT"),
+      real("abbad.aids", "AIDS-BDALAB (TBD)", "Big Data Analytics Lab", "AI & DS", "III Year / VI Sem", "Sec A (Rm 103)", "AI&DS Lab Rm 103 · Code TBD", "AI & DS Lab Occupancy"),
+      real("shagufta.aids", "AIDS-MLLAB (TBD)", "Machine Learning Lab", "AI & DS", "III Year / VI Sem", "Sec A (CSE-01)", "CSE Lab-01 · Code TBD", "AI & DS Lab Occupancy"),
+      real("safiuddin.aids", "AIDS-RSE (TBD)", "Road Safety Engineering (Open Elective)", "AI & DS", "III Year / VI Sem", "Sec A (Rm 206)", "Code TBD", "AI & DS III-A TT"),
+
+      // === AI & DS — III Year VI Sem Sec B (Room 222) ===
+      real("abbad.aids", "AIDS-BDA (TBD)", "Big Data Analytics", "AI & DS", "III Year / VI Sem", "Sec B (Rm 222)", "Code TBD", "AI & DS III-B TT"),
+      real("wahab.cse", "AIDS-ML (TBD)", "Machine Learning", "AI & DS", "III Year / VI Sem", "Sec B (Rm 222)", "Cross-branch (CSE) · Code TBD", "AI & DS III-B TT"),
+      real("suryamukhi.it", "AIDS-CC (TBD)", "Cloud Computing", "AI & DS", "III Year / VI Sem", "Sec B (Rm 222)", "Cross-branch (IT) · Code TBD", "AI & DS III-B TT"),
+      real("diwakar.aids", "AIDS-NLP (TBD)", "Natural Language Processing", "AI & DS", "III Year / VI Sem", "Sec B (Rm 222)", "Code TBD", "AI & DS III-B TT"),
+      real("rehan.cse", "AIDS-CS (TBD)", "Cybersecurity", "AI & DS", "III Year / VI Sem", "Sec B (Rm 222)", "Cross-branch (CSE) · Code TBD", "AI & DS III-B TT"),
+      real("abbad.aids", "AIDS-BDALAB (TBD)", "Big Data Analytics Lab", "AI & DS", "III Year / VI Sem", "Sec B (Rm 103)", "AI&DS Lab Rm 103 · Code TBD", "AI & DS Lab Occupancy"),
+      real("suryamukhi.it", "AIDS-MLLAB (TBD)", "Machine Learning Lab", "AI & DS", "III Year / VI Sem", "Sec B (CSE-01)", "Cross-branch (IT) · CSE Lab-01 · Joint w/ Shagufta", "AI & DS Lab Occupancy"),
+      real("safiuddin.aids", "AIDS-RSE (TBD)", "Road Safety Engineering (Open Elective)", "AI & DS", "III Year / VI Sem", "Sec B (Rm 222)", "Code TBD", "AI & DS III-B TT"),
+
+      // === ECE — II Year IV Sem (Room 315-B) ===
+      real("azeem.ece", "ISL24PC2201EC", "Electromagnetic Theory & Transmission Lines", "ECE", "II Year / IV Sem", "Rm 315-B", "Verify code (ISL24PC2201EC printed twice on sheet)", "ECE II Sem TT"),
+      real("ahsan.ece", "ISL24PC2201EC", "Analog Electronic Circuits", "ECE", "II Year / IV Sem", "Rm 315-B", "Verify code (ISL24PC2201EC printed twice on sheet)", "ECE II Sem TT"),
+      real("ahsan.ece", "ISL24PC2202EC", "Computer Organization & Architecture", "ECE", "II Year / IV Sem", "Rm 315-B", "Room 315-B", "ECE II Sem TT"),
+      real("narjis.ece", "ISL24PC2203EC", "Pulse & Linear Integrated Circuits", "ECE", "II Year / IV Sem", "Rm 315-B", "Room 315-B", "ECE II Sem TT"),
+      real("suresh.ece", "ISL24PC2204EC", "Electronic Measurements & Instrumentation", "ECE", "II Year / IV Sem", "Rm 315-B", "Room 315-B", "ECE II Sem TT"),
+      real("ahsan.ece", "ISL24PC2295EC", "Analog Electronic Circuits Lab", "ECE", "II Year / IV Sem", "ED Lab", "Joint: Mr. Ahsan Jameel / Mr. Abdullah Omer Bafleh", "ECE Lab Occupancy"),
+      real("ahsan.ece", "ISL24PC2296EC", "Pulse & Linear IC Lab", "ECE", "II Year / IV Sem", "ED Lab", "Joint: Mr. Ahsan Jameel / Mr. Abdullah Omer Bafleh", "ECE Lab Occupancy"),
+
+      // === ECE — III Year VI Sem (Room 208) ===
+      real("azeem.ece", "ISL24UPC3201EC", "Artificial Intelligence for ECE", "ECE", "III Year / VI Sem", "Rm 208", "Room 208", "ECE III Sem TT"),
+      real("suresh.ece", "ISL24UPC3202EC", "Data Communication & Computer Networks", "ECE", "III Year / VI Sem", "Rm 208", "Room 208", "ECE III Sem TT"),
+      real("azeem.ece", "ISL24UPC3203EC", "VLSI Design", "ECE", "III Year / VI Sem", "Rm 208", "Room 208", "ECE III Sem TT"),
+      real("samreen.ece", "ISL24UPE3204EC", "Neural Networks (PE I)", "ECE", "III Year / VI Sem", "Rm 208", "Room 208", "ECE III Sem TT"),
+      real("shakeeb.civil", "ISL24UOE3101CE", "Disaster Management (OE I)", "ECE", "III Year / VI Sem", "Rm 208", "Cross-branch (Civil Dept)", "ECE III Sem TT"),
+      real("azeem.ece", "ISL24UPC3291EC", "Digital Integrated Circuits Lab", "ECE", "III Year / VI Sem", "DIC Lab", "Joint: Shaik Azeemuddin / Juveria Fatima", "ECE Lab Occupancy"),
+      real("suresh.ece", "ISL24UPC3292EC", "Data Comm. & Computer Networks Lab", "ECE", "III Year / VI Sem", "CN Lab", "Joint: K. Suresh / Juveria Fatima", "ECE Lab Occupancy"),
+
+      // === ECE — IV Year VIII Sem (Room 315-A, Jan 2027) ===
+      real("ahsan.ece", "PE523EC", "Global Navigation Satellite Systems (PE VI)", "ECE", "IV Year / VIII Sem", "Rm 315-A", "w.e.f. Jan 2027", "ECE IV Sem TT"),
+      real("zafar.ece", "PE518EC", "Wireless Sensor Networks (PE V)", "ECE", "IV Year / VIII Sem", "Rm 315-A", "w.e.f. Jan 2027", "ECE IV Sem TT"),
+      real("safiuddin.aids", "OE801CE", "Essentials of Road Safety Engineering (OE III)", "ECE", "IV Year / VIII Sem", "Rm 315-A", "Cross-branch (AI & DS) · w.e.f. Jan 2027", "ECE IV Sem TT"),
+      real("hod.ece", "PW704EC", "Major Project II", "ECE", "IV Year / VIII Sem", "Rm 315-A", "Project faculty not specified on sheet", "ECE IV Sem TT"),
+
+      // === CIVIL — II Year IV Sem Sec A ===
+      real("shakeeb.civil", "CE-PE1 (TBD)", "Professional Elective I", "CIVIL", "II Year / IV Sem", "Sec A", "Code & room TBD", "Civil IV Sem TT"),
+      real("ishaq.civil", "CE-HYDWR (TBD)", "Hydrology & Water Resources", "CIVIL", "II Year / IV Sem", "Sec A", "Code & room TBD", "Civil IV Sem TT"),
+      real("nanchari.civil", "CE-DRCS (TBD)", "Design of Reinforced Concrete Structures", "CIVIL", "II Year / IV Sem", "Sec A", "Code & room TBD", "Civil IV Sem TT"),
+      real("ishaq.civil", "CE-EG (TBD)", "Engineering Geology", "CIVIL", "II Year / IV Sem", "Sec A", "Code & room TBD", "Civil IV Sem TT"),
+      real("ahmed.civil", "CE-SM2 (TBD)", "Strength of Materials II", "CIVIL", "II Year / IV Sem", "Sec A", "Class teacher: Mr. Mohd Ahmed · Code TBD", "Civil IV Sem TT"),
+      real("ahmed.civil", "CE-FM2 (TBD)", "Fluid Mechanics II", "CIVIL", "II Year / IV Sem", "Sec A", "Code & room TBD", "Civil IV Sem TT"),
+      real("ahmed.civil", "CE-FM2LAB (TBD)", "Fluid Mechanics II Lab", "CIVIL", "II Year / IV Sem", "Sec A", "Code & room TBD", "Civil IV Sem TT"),
+      real("ishaq.civil", "CE-EGLAB (TBD)", "Engineering Geology Lab", "CIVIL", "II Year / IV Sem", "Sec A", "Code & room TBD", "Civil IV Sem TT"),
+
+      // === CIVIL — III Year VI Sem Sec A ===
+      real("ishaq.civil", "CE-WRE2 (TBD)", "Water Resources Engineering II", "CIVIL", "III Year / VI Sem", "Sec A", "Class teacher: Mr. MD. Ishaq Pasha · Code TBD", "Civil VI Sem TT"),
+      real("shakeeb.civil", "CE-FE (TBD)", "Foundation Engineering", "CIVIL", "III Year / VI Sem", "Sec A", "Code & room TBD", "Civil VI Sem TT"),
+      real("ahmed.civil", "CE-TOS2 (TBD)", "Theory of Structures II", "CIVIL", "III Year / VI Sem", "Sec A", "Code & room TBD", "Civil VI Sem TT"),
+      real("shakeeb.civil", "CE-PE3 (TBD)", "Professional Elective III (PSC)", "CIVIL", "III Year / VI Sem", "Sec A", "Code & room TBD", "Civil VI Sem TT"),
+      real("nanchari.civil", "CE-EE (TBD)", "Environmental Engineering", "CIVIL", "III Year / VI Sem", "Sec A", "Code & room TBD", "Civil VI Sem TT"),
+      real("nanchari.civil", "CE-SEDD1 (TBD)", "Structural Engg. Design & Detailing I", "CIVIL", "III Year / VI Sem", "Sec A", "Code & room TBD", "Civil VI Sem TT"),
+      real("ahmed.civil", "CE-EELAB (TBD)", "Environmental Engineering Lab", "CIVIL", "III Year / VI Sem", "Sec A", "Code & room TBD", "Civil VI Sem TT")
     ];
+
     return {
-      academicYear: "AY 2025–26 · Even Semester",
+      academicYear: "AY 2026–27 · Even Semester (w.e.f. 28 Dec 2026)",
       semesterLocked: false,
       users: defaultUsers(),
       masterDocs: defaultMasterDocs(),
       courses,
       audit: [
-        { actor: "Dr. Mohammed Abdul Bari", role: "Dean", text: "Approved PC501IT (Automata Theory), EC402 (DSP), MB104 (FM).", time: "Today, 10:15 AM" },
-        { actor: "Dr. S. Prakash Rao", role: "HoD IT", text: "Verified PE732IT (Cyber Security) and sent to Dean Academics.", time: "Today, 09:42 AM" },
-        { actor: "Dr. K. Anitha Reddy", role: "HoD CSE", text: "Verified CS801 (Cloud Computing); flagged CS401 (#35, #44).", time: "Yesterday, 04:18 PM" },
-        { actor: "Dr. M. A. Rasheed", role: "HoD AI & DS", text: "Flagged AD503PE (#23 lecture notes) for Dr. Abdul Ahad Afroz.", time: "Yesterday, 02:05 PM" },
-        { actor: "Dr. Farhana Begum", role: "IQAC", text: "Synced March 2026 ISLEC Course File Format (46 items) across 7 depts.", time: "18 Dec 2026" }
+        { actor: "System Import", role: "ERP", text: "Loaded 144 real Even Sem 2026–27 courses & 42 faculty from signed timetables (CSE, IT, AI & DS, ECE, Civil) + 4 IT 2024–25 .docx files.", time: "28 Dec 2026" },
+        { actor: "Master Timetable Audit", role: "System", text: "Flagged 15 potential faculty overlap / name-variant entries from Master Timetable Page 7.", time: "28 Dec 2026" },
+        { actor: "Dr. Mohammed Abdul Bari", role: "Dean", text: "Approved AY 2024–25 reference file PC501IT (Automata Theory).", time: "Reference" },
+        { actor: "Pending Data", role: "System", text: "ME & MBA timetables, official HoD/Principal/IQAC names, faculty emails, and #39 numbering still pending.", time: "28 Dec 2026" }
       ]
     };
   }
@@ -596,6 +851,7 @@
     SESSION_KEY, DB_KEY, DEFAULT_PW,
     INSTITUTE_VISION, INSTITUTE_MISSION,
     DEPTS, DEPT_CODES, PO_COLS, ITEMS, GROUPS, UPLOAD_HINTS,
+    OVERLAP_ALERTS, DATA_GAPS,
     ROLE_PAGE, ROLE_LABEL,
     buildItemState, defaultStructured, ensureCourse,
     loadDb, saveDb, resetAll, logEvent, addItemComment, getUser,

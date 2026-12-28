@@ -47,7 +47,12 @@
     { day: "Sat", period: "P3", faculty: "Ms. K. Nanchari", details: "IT III [DMTG] · Civil III-A [SEDD-I]", note: "Review assignments" },
     { day: "Mon", period: "P6", faculty: "Mr. Ahmed / Mr. Mohd Ahmed", details: "CSE III-C [DM] · Civil II-A [FM-II Lab]", note: "Auto-caught — verify" },
     { day: "Tue", period: "P3", faculty: "Mr. Ahmed / Mr. Mohd Ahmed", details: "CSE III-C [DM] · Civil II-A [SM-II]", note: "Auto-caught — verify" },
-    { day: "Fri", period: "P3", faculty: "Mr. Ahmed / Mr. Mohd Ahmed", details: "CSE III-C [DM] · Civil II-A [SM-II]", note: "Auto-caught — verify" }
+    { day: "Fri", period: "P3", faculty: "Mr. Ahmed / Mr. Mohd Ahmed", details: "CSE III-C [DM] · Civil II-A [SM-II]", note: "Auto-caught — verify" },
+    { day: "Mon", period: "P6", faculty: "Mr. Syed Abrar Ali / Mr. Abrar Ali", details: "CSE II-A [CO Lab B2] · AI & DS II-A [OS]", note: "Auto-caught (CSE II)" },
+    { day: "Wed", period: "P1", faculty: "Mr. Syed Abrar Ali / Mr. Abrar Ali", details: "CSE II-B [OS Lab B1] · AI & DS II-A [OS]", note: "Auto-caught (CSE II)" },
+    { day: "Sat", period: "P5", faculty: "Mr. Syed Abrar Ali / Mr. Abrar Ali", details: "CSE II-B [OS Lab B2] · AI & DS II-A [OS]", note: "Auto-caught (CSE II)" },
+    { day: "Thu", period: "P5", faculty: "Ms. Samreen Sultana / Ms. Samreen", details: "CSE II-A [CO] · IT III [AI Lab B2]", note: "Auto-caught (CSE II)" },
+    { day: "Sat", period: "P1", faculty: "Ms. Samreen Sultana / Mrs. Samreen", details: "CSE II-A [CO] · AI & DS II-A [OS & CN Lab B1]", note: "Auto-caught (CSE II)" }
   ];
 
   const DATA_GAPS = [

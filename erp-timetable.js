@@ -59,7 +59,14 @@
     "shakeeb.civil": ["salahuddin shakeeb", "salauddin shakeeb"],
     "ishaq.civil": ["ishaq pasha"],
     "nanchari.civil": ["nanchari"],
-    "ahmed.civil": ["mohd ahmed", "mr. ahmed"]
+    "ahmed.civil": ["mohd ahmed", "mr. ahmed"],
+    "anita.it": ["t. anitha", "t.anitha", "t anitha"],
+    "heena.cse": ["heena yasmin"],
+    "ijteba.cse": ["ijteba"],
+    "ayesha.cse": ["ms. ayesha"],
+    "mahmood.cse": ["mr. mahmood"],
+    "rana.mt": ["ms. rana"],
+    "abbas.mba": ["mr. abbas"]
   };
 
   // Match a cell's faculty string to canonical user IDs (excluding generic placeholders)
@@ -80,6 +87,39 @@
   const C = (s, f) => [s, f, ""];
 
   const SECTIONS = [
+    {
+      id: "cse-2a", dept: "CSE", label: "CSE II Yr · IV Sem · Sec A", room: "Rm 02",
+      days: {
+        Mon: [C("DBMS", "Ms. S. Nikath"), C("CN", "Dr. Ijteba Sultana"), C("CO", "Ms. Samreen Sultana"), C("OS", "Ms. T. Anitha"), L("OS Lab (B1) / CO Lab (B2)", "Ms. T. Anitha / Mr. Syed Abrar Ali"), L("OS Lab (B1) / CO Lab (B2)", "Ms. T. Anitha / Mr. Syed Abrar Ali")],
+        Tue: [C("FIAC", "Mr. Abbas"), C("M3", "Ms. Rana"), L("CO Lab (B1) / DBMS Lab (B2)", "Mr. Syed Abrar Ali / Ms. Heena Yasmin"), L("CO Lab (B1) / DBMS Lab (B2)", "Mr. Syed Abrar Ali / Ms. Heena Yasmin"), C("CO", "Ms. Samreen Sultana"), C("JAVA", "Mr. Harindar Reddy")],
+        Wed: [C("M3", "Ms. Rana"), C("FIAC", "Mr. Abbas"), L("OOPS Lab (B1, B2)", "Ms. Ayesha / Ms. Nausheen"), L("OOPS Lab (B1, B2)", "Ms. Ayesha / Ms. Nausheen"), C("JAVA", "Mr. Harindar Reddy"), C("M3", "Ms. Rana")],
+        Thu: [C("DBMS", "Ms. S. Nikath"), C("OS", "Ms. T. Anitha"), L("OS Lab (B2) / DBMS Lab (B1)", "Ms. T. Anitha / Ms. Heena Yasmin"), L("OS Lab (B2) / DBMS Lab (B1)", "Ms. T. Anitha / Ms. Heena Yasmin"), C("CO", "Ms. Samreen Sultana"), C("FIAC", "Mr. Abbas")],
+        Fri: [C("JAVA", "Mr. Harindar Reddy"), C("CN", "Dr. Ijteba Sultana"), C("DBMS", "Ms. S. Nikath"), F("—"), C("FIAC", "Mr. Abbas"), C("CN", "Dr. Ijteba Sultana")],
+        Sat: [C("CO", "Ms. Samreen Sultana"), C("OS", "Ms. T. Anitha"), C("DBMS", "Ms. S. Nikath"), C("JAVA", "Mr. Harindar Reddy"), C("M3", "Ms. Rana"), C("CN", "Dr. Ijteba Sultana")]
+      }
+    },
+    {
+      id: "cse-2b", dept: "CSE", label: "CSE II Yr · IV Sem · Sec B", room: "Rm 03",
+      days: {
+        Mon: [C("OS", "Ms. T. Anitha"), C("FIAC", "Mr. Abbas"), C("CO", "Mr. Mahmood"), C("JAVA", "Mr. Harindar Reddy"), C("DBMS", "Ms. Heena Yasmin"), C("CN", "Dr. Ijteba Sultana")],
+        Tue: [C("M3", "Ms. Rana"), C("OS", "Ms. T. Anitha"), C("JAVA", "Mr. Harindar Reddy"), C("FIAC", "Mr. Abbas"), C("M3", "Ms. Rana"), C("DBMS", "Ms. Heena Yasmin")],
+        Wed: [L("OS Lab (B1) / CO Lab (B2)", "Mr. Syed Abrar Ali / Dr. Ijteba Sultana"), L("OS Lab (B1) / CO Lab (B2)", "Mr. Syed Abrar Ali / Dr. Ijteba Sultana"), C("FIAC", "Mr. Abbas"), C("DBMS", "Ms. Heena Yasmin"), C("CO", "Mr. Mahmood"), C("OS", "Ms. T. Anitha")],
+        Thu: [C("M3", "Ms. Rana"), C("DBMS", "Ms. Heena Yasmin"), C("M3", "Ms. Rana"), C("JAVA", "Mr. Harindar Reddy"), L("CO Lab (B1) / DBMS Lab (B2)", "Dr. Ijteba Sultana / Ms. Heena Yasmin / Ms. Nausheen"), L("CO Lab (B1) / DBMS Lab (B2)", "Dr. Ijteba Sultana / Ms. Heena Yasmin / Ms. Nausheen")],
+        Fri: [L("OOPS Lab (B1, B2)", "Ms. Ayesha / Ms. Nausheen"), L("OOPS Lab (B1, B2)", "Ms. Ayesha / Ms. Nausheen"), C("CN", "Dr. Ijteba Sultana"), F("—"), C("CO", "Mr. Mahmood"), C("FIAC", "Mr. Abbas")],
+        Sat: [C("CN", "Dr. Ijteba Sultana"), C("JAVA", "Mr. Harindar Reddy"), C("CO", "Mr. Mahmood"), C("CN", "Dr. Ijteba Sultana"), L("OS Lab (B2) / DBMS Lab (B1)", "Mr. Syed Abrar Ali / Ms. Heena Yasmin / Ms. Nausheen"), L("OS Lab (B2) / DBMS Lab (B1)", "Mr. Syed Abrar Ali / Ms. Heena Yasmin / Ms. Nausheen")]
+      }
+    },
+    {
+      id: "cse-2d", dept: "CSE", label: "CSE II Yr · IV Sem · Sec D", room: "Rm 04",
+      days: {
+        Mon: [C("JAVA", "Mr. Harindar Reddy"), C("DBMS", "Ms. Heena Yasmin"), L("OOPS Lab (B1, B2)", "Ms. Ayesha / Ms. Nausheen"), L("OOPS Lab (B1, B2)", "Ms. Ayesha / Ms. Nausheen"), C("M3", "Ms. Rana"), C("FIAC", "Mr. Abbas")],
+        Tue: [C("JAVA", "Mr. Harindar Reddy"), C("CN", "Dr. Ijteba Sultana"), C("OS", "Ms. T. Anitha"), C("CN", "Dr. Ijteba Sultana"), L("OS Lab (B1) / CO Lab (B2)", "Ms. T. Anitha / Dr. Ijteba Sultana"), L("OS Lab (B1) / CO Lab (B2)", "Ms. T. Anitha / Dr. Ijteba Sultana")],
+        Wed: [C("JAVA", "Mr. Harindar Reddy"), C("DBMS", "Ms. Heena Yasmin"), C("OS", "Ms. T. Anitha"), C("CN", "Dr. Ijteba Sultana"), L("CO Lab (B1) / DBMS Lab (B2)", "Dr. Ijteba Sultana / Ms. Heena Yasmin"), L("CO Lab (B1) / DBMS Lab (B2)", "Dr. Ijteba Sultana / Ms. Heena Yasmin")],
+        Thu: [C("FIAC", "Mr. Abbas"), C("CO", "Mr. Mahmood"), C("CN", "Dr. Ijteba Sultana"), C("CO", "Mr. Mahmood"), C("M3", "Ms. Rana"), C("JAVA", "Mr. Harindar Reddy")],
+        Fri: [C("OS", "Ms. T. Anitha"), C("DBMS", "Ms. Heena Yasmin"), C("FIAC", "Mr. Abbas"), F("—"), L("OS Lab (B2) / DBMS Lab (B1)", "Ms. T. Anitha / Ms. Heena Yasmin"), L("OS Lab (B2) / DBMS Lab (B1)", "Ms. T. Anitha / Ms. Heena Yasmin")],
+        Sat: [C("M3", "Ms. Rana"), C("DBMS", "Ms. Heena Yasmin"), C("M3", "Ms. Rana"), C("OS", "Ms. T. Anitha"), C("CO", "Mr. Mahmood"), C("FIAC", "Mr. Abbas")]
+      }
+    },
     {
       id: "cse-3a", dept: "CSE", label: "CSE III Yr · VI Sem · Sec A", room: "Rm 05",
       days: {

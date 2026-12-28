@@ -50,6 +50,7 @@
   <div class="toast" id="toast"></div>
   <script src="./erp-store.js"></script>
   <script src="./erp-ui.js"></script>
+  <script src="./erp-timetable.js"></script>
   <script>
     (function () {
       const s = ERP.requireRole(["iqac"]);
@@ -83,7 +84,7 @@
         const flaggedItems = db.courses.reduce((a, c) => a + ERP.courseStats(c).flagged, 0);
 
         if (view === "readiness") {
-          el.innerHTML = `<div class="page-head"><div><h1>NAAC / NBA Readiness Dashboard</h1><p>Module-wise and branch-wise quality tracking across all ${db.courses.length} course files.</p></div><button class="btn btn-primary btn-sm" id="csvBtn">Export IQAC Report CSV</button></div>
+          el.innerHTML = `<div class="page-head"><div><h1>NAAC / NBA Readiness Dashboard</h1><p>Module-wise and branch-wise quality tracking across all ${db.courses.length} course files.</p></div><div class="head-actions">${window.ERPTT ? ERPTT.pdfLinkHtml("MASTER") : ""}<button class="btn btn-primary btn-sm" id="csvBtn">Export IQAC Report CSV</button></div></div>
             <div class="kpi-grid"><div class="kpi-card"><span>College Readiness</span><strong class="copper">${avg}%</strong></div><div class="kpi-card"><span>Files ≥ 90% Complete</span><strong class="green">${ready}/${db.courses.length}</strong></div><div class="kpi-card"><span>Open Quality Flags</span><strong class="red">${flaggedItems}</strong></div><div class="kpi-card"><span>Departments</span><strong>7</strong></div></div>
             <div class="grid-2"><div class="panel"><div class="panel-head"><h2>Readiness by Department</h2></div><div class="panel-body">${ERP.DEPTS.map((d) => { const st = ERP.deptStats(db, d.code); return `<div class="dept-row"><strong>${ERP.esc(d.code)}</strong><div class="prog-track"><div class="prog-fill ${st.pct >= 90 ? "green" : st.pct < 70 ? "copper" : ""}" style="width:${st.pct}%"></div></div><strong class="tabular">${st.pct}%</strong><span style="font-size:11.5px;color:var(--muted);text-align:right">${st.total} files</span></div>`; }).join("")}</div></div>
             <div class="panel"><div class="panel-head"><h2>Readiness by Module (1–6)</h2></div><div class="panel-body">${ERP.GROUPS.map(([gno, glbl]) => {

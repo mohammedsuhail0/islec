@@ -43,8 +43,8 @@
 | File | Purpose |
 |---|---|
 | `index.html` | Minimal ID + Password login (`Show`/`Hide`), routes by role |
-| `erp-store.js` | Single source of truth: constants, 7 depts, 46 items, 54 users (12 admin/HoD + 42 real faculty), 148 courses (144 Even Sem 2026–27 + 4 AY 2024–25 IT `.docx`), 18 overlap alerts (15 from PDF Page 7 + 3 auto-caught `Mr. Ahmed`/`Mohd Ahmed`), 7 data gaps, `localStorage` + `IndexedDB`, auth, comments, print/HTML export, CSV |
-| `erp-timetable.js` | Static read-only Mon–Sat `P1–P6` (`09:30–16:20`) timetable grid for **14 sections** (504 slots), automatic cross-branch overlap checker, per-faculty personal schedule view, and PDF links |
+| `erp-store.js` | Single source of truth: constants, 7 depts, 46 items, 54 users (12 admin/HoD + 42 real faculty), 148 courses (144 Even Sem 2026–27 + 4 AY 2024–25 IT `.docx`), 23 overlap alerts (15 from PDF Page 7 + 8 auto-caught across `Mr. Ahmed`, `Abrar Ali`, `Samreen Sultana`), 7 data gaps, `localStorage` + `IndexedDB`, auth, comments, print/HTML export, CSV |
+| `erp-timetable.js` | Static read-only Mon–Sat `P1–P6` (`09:30–16:20`) timetable grid for **all 17 sections** (612 slots incl. CSE II-A/B/D), automatic cross-branch overlap checker, per-faculty personal schedule view, and PDF links |
 | `docs/timetables/*.pdf` | 6 clean typed timetable PDFs (`225 KB` total): `master-2026-27.pdf` (7 pp.), `it.pdf`, `cse-iii.pdf`, `aids.pdf`, `ece.pdf`, `civil.pdf` |
 | `erp-ui.js` | Shared proof preview modal + inline comment/flag bar, 46-item inspector with 3 filter pills, threaded comments UI |
 | `erp.css` | Shared responsive navy/copper design system |

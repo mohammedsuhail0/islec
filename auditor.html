@@ -49,6 +49,7 @@
   <div class="toast" id="toast"></div>
   <script src="./erp-store.js"></script>
   <script src="./erp-ui.js"></script>
+  <script src="./erp-timetable.js"></script>
   <script>
     (function () {
       const s = ERP.requireRole(["auditor"]);
@@ -91,7 +92,9 @@
         } else {
           el.innerHTML = `<div class="page-head"><div><h1>Institute Vision, Mission &amp; Master Docs</h1></div></div>
             <div class="panel"><div class="panel-head"><h2>#4 · Official Institute Vision &amp; Mission</h2></div><div class="panel-body" style="font-size:13px"><strong>Vision:</strong> ${ERP.esc(ERP.INSTITUTE_VISION)}<ul style="margin:8px 0 0;padding-left:18px">${ERP.INSTITUTE_MISSION.map((m) => `<li>${ERP.esc(m)}</li>`).join("")}</ul></div></div>
-            <div class="panel"><div class="panel-head"><h2>Institute Master Documents</h2></div><div class="panel-body">${db.masterDocs.institute.map((m) => `<div class="audit-row"><span><strong>#${m.sno}</strong> ${ERP.esc(m.title)}</span><span>${ERP.esc(m.file)} (${ERP.esc(m.updated)})</span></div>`).join("")}</div></div>`;
+            <div class="panel"><div class="panel-head"><h2>Institute Master Documents</h2>${window.ERPTT ? ERPTT.pdfLinkHtml("MASTER") : ""}</div><div class="panel-body">${db.masterDocs.institute.map((m) => `<div class="audit-row"><span><strong>#${m.sno}</strong> ${ERP.esc(m.title)}</span><span>${ERP.esc(m.file)} (${ERP.esc(m.updated)})</span></div>`).join("")}</div></div>
+            <div class="panel" style="margin-top:16px"><div class="panel-head"><h2>Weekly Timetable Explorer (Read-Only · 17 Sections)</h2></div><div class="panel-body" id="audTT"></div></div>`;
+          if (window.ERPTT) ERPTT.mountSectionBrowser(document.getElementById("audTT"), "ALL");
         }
       }
 

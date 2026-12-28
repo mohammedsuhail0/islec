@@ -170,7 +170,7 @@
             <div class="grid-2">${docs.map((m, i) => `<div class="panel"><div class="panel-head"><h2>#${m.sno} · ${ERP.esc(m.title)}</h2><span class="badge b-green">Live</span></div>
             <div class="panel-body"><p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Current file: <strong>${ERP.esc(m.file)}</strong> · Updated ${ERP.esc(m.updated)}</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap">${m.sno === 14 && window.ERPTT ? ERPTT.pdfLinkHtml("MASTER") : ""}<label class="btn btn-sm btn-primary" style="cursor:pointer">Replace PDF<input type="file" style="display:none" data-md="${i}"></label></div></div></div>`).join("")}</div>
-            <div class="panel" style="margin-top:16px"><div class="panel-head"><h2>Live Master Timetable Explorer (14 Sections · Even Sem 2026–27)</h2></div><div class="panel-body" id="deanTT"></div></div>
+            <div class="panel" style="margin-top:16px"><div class="panel-head"><h2>Live Master Timetable Explorer (17 Sections · Even Sem 2026–27)</h2></div><div class="panel-body" id="deanTT"></div></div>
             <div class="panel" style="margin-top:16px"><div class="panel-head"><h2>Master Timetable Overlap Review (${ERP.OVERLAP_ALERTS.length})</h2><span class="badge b-copper">Verify</span></div>
               <div class="table-wrap"><table class="data"><thead><tr><th>Day</th><th>Period</th><th>Faculty</th><th>Simultaneous Classes</th><th>Action</th></tr></thead><tbody>
                 ${ERP.OVERLAP_ALERTS.map((o) => `<tr><td><strong>${ERP.esc(o.day)}</strong></td><td>${ERP.esc(o.period)}</td><td>${ERP.esc(o.faculty)}</td><td>${ERP.esc(o.details)}</td><td><span class="badge b-amber">${ERP.esc(o.note)}</span></td></tr>`).join("")}

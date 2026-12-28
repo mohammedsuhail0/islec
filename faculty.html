@@ -1118,8 +1118,6 @@
       function renderProfile() {
         const f = facObj();
         const all = myCourses();
-        const c1 = all[0] || { code: "—", dept: f.dept }, c2 = all[1] || c1, c3 = all[2] || c1;
-        const lbl = (x) => `${esc(x.code)} (${esc(x.dept)})`;
         return `
           <div class="page-head">
             <div><h1>Profile &amp; Timetable</h1><p>Faculty details auto-filled onto every Course File cover page (#1) and timetable (#15), across all assigned branches.</p></div>

@@ -56,6 +56,7 @@
   <div class="toast" id="toast"></div>
   <script src="./erp-store.js"></script>
   <script src="./erp-ui.js"></script>
+  <script src="./erp-timetable.js"></script>
   <script>
     (function () {
       const s = ERP.requireRole(["hod"]);
@@ -172,9 +173,11 @@
           const docs = (db.masterDocs.dept && db.masterDocs.dept[dept]) || [];
           el.innerHTML = `<div class="page-head"><div><h1>${ERP.esc(dept)} Master Documents</h1><p>Items #5–8, #13, #15 — shared automatically across all ${ERP.esc(dept)} course files.</p></div></div>
             <div class="grid-2">${docs.map((d, i) => `
-              <div class="panel"><div class="panel-head"><h2>#${d.sno} · ${ERP.esc(d.title)}</h2><span class="badge b-green">Live</span></div>
+              <div class="panel"><div class="panel-head"><h2>#${d.sno} · ${ERP.esc(d.title)}</h2><span class="badge ${d.updated === "Pending" ? "b-amber" : "b-green"}">${d.updated === "Pending" ? "Pending" : "Live"}</span></div>
               <div class="panel-body"><p style="margin:0 0 10px;font-size:13px;color:var(--muted)"><strong>${ERP.esc(d.file)}</strong> · Updated ${ERP.esc(d.updated)}</p>
-              <label class="btn btn-sm btn-primary" style="cursor:pointer">Replace File<input type="file" style="display:none" data-md="${i}"></label></div></div>`).join("")}</div>`;
+              <div style="display:flex;gap:8px;flex-wrap:wrap">${d.sno === 15 && window.ERPTT ? ERPTT.pdfLinkHtml(dept) : ""}<label class="btn btn-sm btn-primary" style="cursor:pointer">Replace File<input type="file" style="display:none" data-md="${i}"></label></div></div></div>`).join("")}</div>
+            <div class="panel" style="margin-top:16px"><div class="panel-head"><h2>${ERP.esc(dept)} Live Weekly Timetable (Even Sem 2026–27)</h2></div><div class="panel-body" id="hodTT"></div></div>`;
+          if (window.ERPTT) ERPTT.mountSectionBrowser(document.getElementById("hodTT"), dept);
           el.querySelectorAll("[data-md]").forEach((inp) => inp.onchange = (e) => {
             const fl = e.target.files[0]; if (!fl) return;
             docs[Number(inp.dataset.md)].file = fl.name;

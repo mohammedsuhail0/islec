@@ -32,7 +32,8 @@
   - `470ad3c` — Added `ARCHITECTURE.md`
   - `7e93c8e` — Proof viewer filters (`All`, `Uploaded Proofs`, `Flagged / Comments`), inline preview review bar, threaded comments, Faculty replies
   - `630c67d` — Added `PROJECT_CONTEXT.md`
-  - *(next)* — Loaded real Even Sem 2026–27 timetable data from `C:\Users\Lenovo\Downloads\erp_data` (23 files: 21 PDFs + 2 IT JPEGs) into `erp-store.js` (`DB_KEY v2`), 54 users, 148 courses, 36 cross-branch assignments, 15 overlap alerts, 7 data gaps
+  - `2dd85d2` — Loaded real Even Sem 2026–27 timetables (`DB_KEY v2`), 54 users, 148 courses, 36 cross-branch assignments, 15 overlap alerts, 7 data gaps
+  - *(next)* — Added `erp-timetable.js` (14 live Mon–Sat sections, automatic clash checker catching +3 extra `Mr. Ahmed` overlaps = 18 total), 6 clean PDFs in `docs/timetables/` (`225 KB`), replaced fake faculty timetable with real personal cross-branch grid
 - **Note:** Static Vercel hosting (`vercel.json` has `cleanUrls: false`). Prototype uses `localStorage` + `IndexedDB` — live sync works across all 7 roles **within the same browser/device only** until production backend (Postgres + S3/R2 + server auth) is built.
 
 ---
@@ -42,7 +43,9 @@
 | File | Purpose |
 |---|---|
 | `index.html` | Minimal ID + Password login (`Show`/`Hide`), routes by role |
-| `erp-store.js` | Single source of truth: constants, 7 depts, 46 items, 54 users (12 admin/HoD + 42 real faculty), 148 courses (144 Even Sem 2026–27 + 4 AY 2024–25 IT `.docx`), 15 overlap alerts, 7 data gaps, `localStorage` + `IndexedDB`, auth, comments, print/HTML export, CSV |
+| `erp-store.js` | Single source of truth: constants, 7 depts, 46 items, 54 users (12 admin/HoD + 42 real faculty), 148 courses (144 Even Sem 2026–27 + 4 AY 2024–25 IT `.docx`), 18 overlap alerts (15 from PDF Page 7 + 3 auto-caught `Mr. Ahmed`/`Mohd Ahmed`), 7 data gaps, `localStorage` + `IndexedDB`, auth, comments, print/HTML export, CSV |
+| `erp-timetable.js` | Static read-only Mon–Sat `P1–P6` (`09:30–16:20`) timetable grid for **14 sections** (504 slots), automatic cross-branch overlap checker, per-faculty personal schedule view, and PDF links |
+| `docs/timetables/*.pdf` | 6 clean typed timetable PDFs (`225 KB` total): `master-2026-27.pdf` (7 pp.), `it.pdf`, `cse-iii.pdf`, `aids.pdf`, `ece.pdf`, `civil.pdf` |
 | `erp-ui.js` | Shared proof preview modal + inline comment/flag bar, 46-item inspector with 3 filter pills, threaded comments UI |
 | `erp.css` | Shared responsive navy/copper design system |
 | `faculty.html` | Multi-branch teaching (`Home` vs `Other Branch`), `+ Add Subject`, versioned real uploads (`v1, v2...`, max 20 MB), inline preview, editors (`#10, #11, #17, #37, #40`), feedback thread + Reply, HTML export + `Download Full PDF Binder` (`pdf-lib`) |

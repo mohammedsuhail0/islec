@@ -562,6 +562,7 @@
 
   <script src="./erp-store.js"></script>
   <script src="./erp-ui.js"></script>
+  <script src="./erp-timetable.js"></script>
   <script>
     (function () {
       const PO_COLS = ERP.PO_COLS;
@@ -1134,18 +1135,9 @@
             </div>
           </div>
           <div class="panel">
-            <div class="panel-head"><h2>Weekly Timetable (ISLEC Period Timings)</h2></div>
-            <div class="panel-body tt-wrap">
-              <table class="tt-tbl">
-                <thead><tr><th>Day</th><th>09:30–10:30</th><th>10:30–11:30</th><th>11:30–12:30</th><th>12:30–13:30</th><th>14:20–15:20</th></tr></thead>
-                <tbody>
-                  <tr><th>Mon</th><td class="slot-active">${lbl(c1)}</td><td>—</td><td class="slot-active">${lbl(c2)}</td><td>—</td><td>Lab / Tutorial</td></tr>
-                  <tr><th>Tue</th><td>—</td><td class="slot-active">${lbl(c2)}</td><td>—</td><td class="slot-active">${lbl(c3)}</td><td>Remedial</td></tr>
-                  <tr><th>Wed</th><td class="slot-active">${lbl(c1)}</td><td>—</td><td>—</td><td class="slot-active">${lbl(c3)}</td><td>—</td></tr>
-                  <tr><th>Thu</th><td>—</td><td class="slot-active">${lbl(c2)}</td><td class="slot-active">${lbl(c3)}</td><td>—</td><td>Quality Circle</td></tr>
-                  <tr><th>Fri</th><td class="slot-active">${lbl(c1)}</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-                </tbody>
-              </table>
+            <div class="panel-head"><h2>My Weekly Timetable — Even Sem 2026–27 (w.e.f. 28 Dec 2026)</h2></div>
+            <div class="panel-body">
+              ${window.ERPTT ? ERPTT.renderFacultyGrid(f.id, f.name) : `<p style="color:var(--muted);margin:0;">Timetable module unavailable.</p>`}
             </div>
           </div>
           <div class="panel">

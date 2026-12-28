@@ -44,7 +44,10 @@
     { day: "Fri", period: "P3", faculty: "Dr. Surya Mukhi", details: "IT II [DCCN] · IT III [AI]", note: "Review assignments" },
     { day: "Fri", period: "P5", faculty: "Mr. Syed Abdul Wahab Asif", details: "AI & DS III-A [ML] · AI & DS III-B [ML]", note: "Possible joint class" },
     { day: "Sat", period: "P2", faculty: "Syeda Sufia Fatima / Ms. Sufia Fatima", details: "IT II [DBMS] · AI & DS II-B [DBMS]", note: "Name variant — verify" },
-    { day: "Sat", period: "P3", faculty: "Ms. K. Nanchari", details: "IT III [DMTG] · Civil III-A [SEDD-I]", note: "Review assignments" }
+    { day: "Sat", period: "P3", faculty: "Ms. K. Nanchari", details: "IT III [DMTG] · Civil III-A [SEDD-I]", note: "Review assignments" },
+    { day: "Mon", period: "P6", faculty: "Mr. Ahmed / Mr. Mohd Ahmed", details: "CSE III-C [DM] · Civil II-A [FM-II Lab]", note: "Auto-caught — verify" },
+    { day: "Tue", period: "P3", faculty: "Mr. Ahmed / Mr. Mohd Ahmed", details: "CSE III-C [DM] · Civil II-A [SM-II]", note: "Auto-caught — verify" },
+    { day: "Fri", period: "P3", faculty: "Mr. Ahmed / Mr. Mohd Ahmed", details: "CSE III-C [DM] · Civil II-A [SM-II]", note: "Auto-caught — verify" }
   ];
 
   const DATA_GAPS = [

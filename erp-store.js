@@ -631,11 +631,12 @@
   function logEvent(db, actor, role, text, course) {
     if (!db.audit) db.audit = [];
     const at = nowStamp();
-    db.audit.unshift({ actor, role, text, time: at });
+    const atIso = new Date().toISOString();
+    db.audit.unshift({ actor, role, text, time: at, atIso });
     if (db.audit.length > 80) db.audit.length = 80;
     if (course) {
       if (!course.log) course.log = [];
-      course.log.unshift({ text: `${actor}: ${text}`, at, by: actor });
+      course.log.unshift({ text: `${actor}: ${text}`, at, atIso, by: actor });
       if (course.log.length > 40) course.log.length = 40;
     }
   }
@@ -665,7 +666,32 @@
       window.location.replace("index.html");
       return null;
     }
+    const db = loadDb();
+    const u = db.users.find((x) => x.id === s.id);
+    if (!u || u.status !== "Active") {
+      localStorage.removeItem(SESSION_KEY);
+      window.location.replace("index.html");
+      return null;
+    }
     return s;
+  }
+
+  // Keep open tabs in sync and kick out suspended users across tabs
+  if (typeof window !== "undefined" && window.addEventListener) {
+    window.addEventListener("storage", (e) => {
+      if (e.key === SESSION_KEY && !e.newValue) window.location.replace("index.html");
+      if (e.key === DB_KEY) {
+        const s = getSession();
+        if (s) {
+          const db = loadDb();
+          const u = db.users.find((x) => x.id === s.id);
+          if (!u || u.status !== "Active") {
+            localStorage.removeItem(SESSION_KEY);
+            window.location.replace("index.html");
+          }
+        }
+      }
+    });
   }
 
   function logout() {
@@ -700,7 +726,26 @@
   }
 
   function esc(s) {
-    return String(s ?? "").replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+    return String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+  const ALLOWED_UPLOAD_EXT = new Set(["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "jpg", "jpeg", "png", "txt", "csv"]);
+  function isValidUploadFile(file) {
+    if (!file) return { ok: false, error: "No file selected." };
+    if (file.size > 20 * 1024 * 1024) return { ok: false, error: "File exceeds 20 MB limit." };
+    const ext = String(file.name || "").split(".").pop().toLowerCase();
+    const mime = String(file.type || "").toLowerCase();
+    if (!ALLOWED_UPLOAD_EXT.has(ext) || mime === "image/svg+xml" || ext === "svg") {
+      return { ok: false, error: "File type not allowed. Use PDF, Office, JPG/PNG, TXT, or CSV." };
+    }
+    return { ok: true };
+  }
+  function safeUrl(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    try {
+      const u = new URL(s);
+      return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
+    } catch { return ""; }
   }
   function fmtBytes(bytes) {
     if (!bytes) return "0 KB";
@@ -864,7 +909,7 @@
     buildItemState, defaultStructured, ensureCourse,
     loadDb, saveDb, resetAll, logEvent, addItemComment, getUser,
     authenticate, getSession, requireRole, logout,
-    courseStats, deptStats, esc, fmtBytes, nowStamp, badge,
+    courseStats, deptStats, esc, isValidUploadFile, safeUrl, fmtBytes, nowStamp, badge,
     putFile, getFile, deleteFile, clearFiles, downloadUploadedFile,
     buildFormatHtml, downloadCourseHtml, exportCsv
   };

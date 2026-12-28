@@ -175,7 +175,7 @@
             <div class="grid-2">${docs.map((d, i) => `
               <div class="panel"><div class="panel-head"><h2>#${d.sno} · ${ERP.esc(d.title)}</h2><span class="badge ${d.updated === "Pending" ? "b-amber" : "b-green"}">${d.updated === "Pending" ? "Pending" : "Live"}</span></div>
               <div class="panel-body"><p style="margin:0 0 10px;font-size:13px;color:var(--muted)"><strong>${ERP.esc(d.file)}</strong> · Updated ${ERP.esc(d.updated)}</p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap">${d.sno === 15 && window.ERPTT ? ERPTT.pdfLinkHtml(dept) : ""}<label class="btn btn-sm btn-primary" style="cursor:pointer">Replace File<input type="file" style="display:none" data-md="${i}"></label></div></div></div>`).join("")}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">${d.sno === 15 && window.ERPTT ? ERPTT.pdfLinkHtml(dept) : ""}<label class="btn btn-sm btn-primary" style="cursor:pointer">Replace File<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png" style="display:none" data-md="${i}"></label></div></div></div>`).join("")}</div>
             <div class="panel" style="margin-top:16px"><div class="panel-head"><h2>${ERP.esc(dept)} Live Weekly Timetable (Even Sem 2026–27)</h2></div><div class="panel-body" id="hodTT"></div></div>`;
           if (window.ERPTT) ERPTT.mountSectionBrowser(document.getElementById("hodTT"), dept);
           el.querySelectorAll("[data-md]").forEach((inp) => inp.onchange = (e) => {

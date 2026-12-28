@@ -231,7 +231,12 @@
                 <td><button class="btn btn-sm btn-primary" data-open="${c.id}">Inspect</button></td></tr>`; }).join("")}
             </tbody></table></div>
             <div class="mobile-cards">${list.map((c) => { const cs = ERP.courseStats(c); return `<div class="m-card"><div style="display:flex;justify-content:space-between;gap:8px"><strong style="color:var(--navy)">${ERP.esc(c.code)}</strong>${ERP.badge(c.status)}</div><div style="font-size:12px;color:var(--muted)">${ERP.esc(c.name)} · ${ERP.esc(c.dept)} · ${cs.pct}%</div><button class="btn btn-sm btn-primary" data-open="${c.id}">Inspect &amp; Lock</button></div>`; }).join("")}</div></div>`;
-          document.getElementById("fSearch").oninput = (e) => { searchQ = e.target.value; render(); const a = document.getElementById("fSearch"); a.focus(); a.setSelectionRange(searchQ.length, searchQ.length); };
+          let fSearchTimer;
+          document.getElementById("fSearch").oninput = (e) => {
+            searchQ = e.target.value;
+            clearTimeout(fSearchTimer);
+            fSearchTimer = setTimeout(() => { render(); const a = document.getElementById("fSearch"); if (a) { a.focus(); a.setSelectionRange(searchQ.length, searchQ.length); } }, 180);
+          };
           document.getElementById("fDept").onchange = (e) => { deptFilter = e.target.value; render(); };
           document.getElementById("fSt").onchange = (e) => { statusFilter = e.target.value; render(); };
           document.getElementById("csvFiles").onclick = exportFilesCsv;

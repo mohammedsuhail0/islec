@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous" defer></script>
   <link rel="stylesheet" href="./erp.css" />
   <style>
     :root {
@@ -1010,8 +1010,8 @@
                     <div class="field">
                       <label>${type === "link" ? "URL / Link" : "Notes / Summary"}</label>
                       ${type === "link"
-                        ? `<input id="itemVal" type="url" value="${esc(it.val)}" placeholder="https://..." />`
-                        : `<textarea id="itemVal" placeholder="Enter details for #${sno}...">${esc(it.val)}</textarea>`}
+                        ? `<input id="itemVal" type="url" maxlength="500" value="${esc(it.val)}" placeholder="https://..." />`
+                        : `<textarea id="itemVal" maxlength="4000" placeholder="Enter details for #${sno}...">${esc(it.val)}</textarea>`}
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
                       <button class="btn btn-primary" type="button" id="saveItemBtn">Save item</button>
@@ -1522,8 +1522,8 @@
 
         async function attachFile(file) {
           if (!file) return;
-          const maxBytes = 20 * 1024 * 1024;
-          if (file.size > maxBytes) { toast("File exceeds 20 MB limit"); return; }
+          const chk = ERP.isValidUploadFile(file);
+          if (!chk.ok) { toast(chk.error); return; }
           const it = c.items[activeSno];
           const nextV = (it.versions && it.versions.length ? Math.max(...it.versions.map((x) => x.v)) : 0) + 1;
           const key = `${c.id}:${activeSno}:v${nextV}`;
@@ -1561,7 +1561,10 @@
         const sBtn = document.getElementById("saveItemBtn");
         if (sBtn) sBtn.addEventListener("click", () => {
           const valEl = document.getElementById("itemVal");
-          const val = valEl ? valEl.value.trim() : "";
+          const rawVal = valEl ? valEl.value.trim() : "";
+          const isLink = (ERP.ITEMS.find((x) => x[0] === activeSno) || [])[3] === "link";
+          if (isLink && rawVal && !ERP.safeUrl(rawVal)) { toast("Enter a valid https:// or http:// link"); return; }
+          const val = isLink && rawVal ? ERP.safeUrl(rawVal) : rawVal;
           if (!val && !c.items[activeSno].fileName) { toast("Add text, link, or upload a file first"); return; }
           c.items[activeSno].val = val;
           c.items[activeSno].status = "done";

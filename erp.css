@@ -30,6 +30,7 @@ html, body {
 }
 button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
 button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
 .tabular { font-variant-numeric: tabular-nums; }
 .brand-stripe { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--copper) 0%, var(--copper) 38%, var(--navy) 38%, var(--navy) 100%); z-index: 95; }
 .app-shell { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100dvh; padding-top: 3px; }
@@ -181,6 +182,8 @@ table.tbl { width: 100%; border-collapse: collapse; text-align: left; font-size:
   .top-logo { height: 36px; max-width: 148px; }
   .tbl-wrap { display: none; }
   .mobile-cards { display: flex; }
+  input, select, textarea { font-size: 16px; }
+  .btn-sm { min-height: 38px; padding: 6px 12px; }
 }
 @media print {
   @page { size: A4 portrait; margin: 10mm 12mm; }

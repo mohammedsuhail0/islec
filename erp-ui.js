@@ -32,6 +32,7 @@
     };
     document.getElementById("erpPrevClose").onclick = close;
     div.onclick = (e) => { if (e.target.id === "erpPrevModal") close(); };
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && div.classList.contains("open")) close(); });
   }
 
   async function previewVersion(vr, titleLabel, notify, reviewCtx) {
@@ -81,7 +82,7 @@
       f.style.display = "block";
       f.innerHTML = `
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
-          <textarea id="erpPrevNote" placeholder="Write what is wrong or leave a review comment on ${ERP.esc(titleLabel)}..." style="flex:1;min-width:220px;min-height:46px;border:1px solid var(--border-strong);border-radius:7px;padding:7px 9px;font-size:12.5px;background:#fff;"></textarea>
+          <textarea id="erpPrevNote" maxlength="1000" placeholder="Write what is wrong or leave a review comment on ${ERP.esc(titleLabel)}..." style="flex:1;min-width:220px;min-height:46px;border:1px solid var(--border-strong);border-radius:7px;padding:7px 9px;font-size:12.5px;background:#fff;"></textarea>
           ${reviewCtx.canComment ? `<button type="button" class="btn btn-sm btn-primary" id="erpPrevCmtBtn">Add Comment</button>` : ""}
           ${reviewCtx.canFlag ? `<button type="button" class="btn btn-sm btn-danger" id="erpPrevFlagBtn">Mark Wrong &amp; Flag</button>` : ""}
         </div>`;
